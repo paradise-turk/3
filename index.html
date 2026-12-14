@@ -164,22 +164,22 @@
         </form>
 
         <p class="text-[11px] text-white/50 text-center mt-4 leading-relaxed">
-         ملاحظة: يفتح حساب الاشتراك على جهاز واحد فقط.
+          يفتح حساب الاشتراك على جهاز واحد فقط.
         </p>
       </div>
     </div>
 
     <!-- Top Brand Header (Sticky) -->
     <header class="sticky top-0 z-30 bg-plum-800/95 backdrop-blur-md px-4 pt-3 pb-3 border-b border-white/10 flex items-center justify-between gap-2">
-      <!-- Right Side (in RTL): Brand Identity Only -->
+      <!-- Right Side (in RTL): Only Main Arabic Title + Subtitle -->
       <div class="flex flex-col items-start select-none cursor-pointer min-w-0" onclick="navigateTo('home')">
         <div class="flex items-center gap-2">
-          <i class="fa-solid fa-crown text-champagne-400 text-lg sm:text-xl shrink-0"></i>
-          <span class="font-arabic font-extrabold text-xl sm:text-2xl text-white leading-tight truncate">
+          <i class="fa-solid fa-crown text-champagne-400 text-xl sm:text-2xl shrink-0"></i>
+          <span class="font-arabic font-extrabold text-2xl sm:text-[26px] text-white leading-tight truncate">
             بارادايس ترك
           </span>
         </div>
-        <span class="font-arabic font-extrabold text-sm sm:text-base text-champagne-300 leading-snug pr-7 truncate">
+        <span class="font-arabic font-extrabold text-base sm:text-lg text-champagne-300 leading-snug pr-8 truncate">
           قاموس كنز الجمل
         </span>
       </div>
@@ -219,7 +219,7 @@
             اختر موضوعاً
           </h1>
           <p class="text-champagne-400 text-xs sm:text-sm font-medium mt-1">
-            ابدأ رحلة التعلم واحصد التيجان (50 موضوعاً – 500 جملة)
+            ابدأ رحلة التعلم واحصد التيجان
           </p>
         </div>
 
@@ -297,7 +297,7 @@
               #1
             </div>
 
-            <!-- Custom Illustrated Scene SVG Box -->
+            <!-- Fast Unique SVG Scene Box per Sentence -->
             <div
               id="scene-illustration-box"
               onclick="speakCurrentSentence('normal')"
@@ -366,9 +366,9 @@
               onclick="speakCurrentSentence('slow')"
               aria-label="استماع بطيء"
               class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-plum-900/90 hover:bg-plum-700 border border-white/15 text-white/80 flex items-center justify-center text-sm shadow-md transition active:scale-90"
-              title="نطق بطيء"
+              title="نطق بطيء كلمة بكلمة"
             >
-              <span class="font-turkish font-bold text-xs">0.7x</span>
+              <span class="font-turkish font-bold text-xs">بطيء</span>
             </button>
             <span class="text-[11px] font-medium text-white/55">بطيء</span>
           </div>
@@ -379,12 +379,12 @@
               id="btn-speak"
               type="button"
               onclick="startPronunciationCheck()"
-              aria-label="انطق الجملة"
+              aria-label="انطق الآن"
               class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-plum-700 hover:bg-plum-600 border-2 border-emerald-400/50 text-emerald-400 flex items-center justify-center text-xl shadow-lg transition active:scale-90"
             >
               <i id="mic-icon" class="fa-solid fa-microphone"></i>
             </button>
-            <span id="mic-label" class="text-[11px] font-semibold text-white/75">انطق الجملة</span>
+            <span id="mic-label" class="text-[11px] font-semibold text-white/75">انطق الآن</span>
           </div>
         </div>
 
@@ -444,7 +444,7 @@
             <span>كيف تحصد التيجان؟</span>
           </h3>
           <p class="text-xs text-white/75 leading-relaxed">
-            استمع إلى نطق الجملة التركية جيداً عبر زر الاستماع، ثم اضغط على زر الميكروفون <strong>"انطق الجملة"</strong> أو اضغط <strong>"التالي (+1 تاج)"</strong> عند إتمام الجملة لتحصد التيجان وتتقدم في المواضيع.
+            استمع إلى نطق الجملة التركية جيداً عبر زر الاستماع، ثم اضغط على زر الميكروفون <strong>"انطق الآن"</strong> أو اضغط <strong>"التالي (+1 تاج)"</strong> عند إتمام الجملة لتحصد التيجان وتتقدم في المواضيع.
           </p>
         </div>
 
@@ -576,30 +576,530 @@
 
   <script>
     // =========================================================================
-    // CONFIGURATION: GOOGLE SHEET & FIREBASE REALTIME DATABASE
+    // ACCESS CONTROL: GOOGLE SHEET + FIREBASE REALTIME DATABASE
     // =========================================================================
     const SHEET_ID = '1z65z3PrJzbHyUy-nkGvC8IRFHgKsgECHbw--v_SVbfo';
-    const RTDB_BASE_URL = 'https://cumle-hezinesi-default-rtdb.firebaseio.com';
-    const MASTER_ADMIN_EMAIL = 'paradise.aaie@gmail.com';
+    const ADMIN_UNRESTRICTED_EMAIL = 'paradise.aaie@gmail.com';
+    const FIREBASE_DB_URL = 'https://cumle-hezinesi-default-rtdb.firebaseio.com';
+    const SESSION_STORAGE_KEY = 'paradisetürk_cumle_session_v2';
+    const DEVICE_STORAGE_KEY = 'paradisetürk_cumle_device_id_v2';
+    const EMAIL_CACHE_KEY = 'paradisetürk_cumle_sheet_cache_v2';
 
-    const SESSION_STORAGE_KEY = 'paradisetürk_cumle_session_v1';
-    const DEVICE_STORAGE_KEY = 'paradisetürk_cumle_device_id_v1';
-    const STORAGE_KEY_PREFIX = 'paradisetürk_cumle_progress_v1_';
+    let activeUserEmail = '';
+    let activeDeviceId = '';
+    let isAdminAccount = false;
 
-    window.addEventListener('error', function () {
+    function normalizeEmail(email) {
+      return String(email || '').trim().toLowerCase();
+    }
+
+    function emailToFirebaseKey(email) {
+      return encodeURIComponent(normalizeEmail(email)).replace(/\./g, '%2E');
+    }
+
+    function getOrCreateDeviceId() {
       try {
-        setLoginLoading(false);
-      } catch (_) {}
-    });
+        let existing = localStorage.getItem(DEVICE_STORAGE_KEY);
+        if (!existing || existing.length < 6) {
+          const randPart = Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36);
+          existing = 'dev-' + randPart;
+          localStorage.setItem(DEVICE_STORAGE_KEY, existing);
+        }
+        return existing;
+      } catch (_) {
+        return 'dev-mem-' + Math.random().toString(36).slice(2, 10);
+      }
+    }
 
-    window.addEventListener('unhandledrejection', function () {
+    function extractEmailsFromText(rawText) {
+      if (!rawText || typeof rawText !== 'string') return [];
+      const matches = rawText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
+      const set = new Set();
+      for (const m of matches) {
+        const clean = normalizeEmail(m);
+        if (clean && !clean.endsWith('.png') && !clean.endsWith('.jpg')) {
+          set.add(clean);
+        }
+      }
+      return Array.from(set);
+    }
+
+    // JSONP loader for Google Visualization API to bypass CORS restrictions reliably
+    function fetchEmailsViaJsonp(timeoutMs = 7000) {
+      return new Promise((resolve) => {
+        const callbackName = 'gvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        let settled = false;
+
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            cleanup();
+            resolve([]);
+          }
+        }, timeoutMs);
+
+        window[callbackName] = (payload) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          try {
+            const text = JSON.stringify(payload || {});
+            resolve(extractEmailsFromText(text));
+          } catch (_) {
+            resolve([]);
+          }
+        };
+
+        script.onerror = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve([]);
+          }
+        };
+
+        script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${callbackName}&t=${Date.now()}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function fetchTextWithTimeout(url, timeoutMs = 6000) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = setTimeout(() => {
+        if (controller) {
+          try { controller.abort(); } catch (_) {}
+        }
+      }, timeoutMs);
+
       try {
-        setLoginLoading(false);
+        const res = await fetch(url, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        });
+        clearTimeout(timer);
+        if (!res.ok) return '';
+        return await res.text();
+      } catch (_) {
+        clearTimeout(timer);
+        return '';
+      }
+    }
+
+    async function fetchAllowedEmailsFromSheet() {
+      const collected = new Set();
+
+      // 1) Try JSONP first (avoids CORS issues in browser environments)
+      try {
+        const jsonpEmails = await fetchEmailsViaJsonp(6500);
+        jsonpEmails.forEach(e => collected.add(e));
       } catch (_) {}
-    });
+
+      // 2) Try direct CSV / GViz fetch endpoints in parallel if needed
+      if (collected.size === 0) {
+        const endpoints = [
+          `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&t=${Date.now()}`,
+          `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&t=${Date.now()}`,
+          `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&t=${Date.now()}`
+        ];
+
+        const responses = await Promise.all(endpoints.map(u => fetchTextWithTimeout(u, 6000)));
+        for (const txt of responses) {
+          if (txt && !txt.trim().startsWith('<!DOCTYPE html') && !txt.trim().startsWith('<html')) {
+            extractEmailsFromText(txt).forEach(e => collected.add(e));
+          }
+        }
+      }
+
+      const list = Array.from(collected);
+      if (list.length > 0) {
+        try {
+          localStorage.setItem(EMAIL_CACHE_KEY, JSON.stringify({
+            emails: list,
+            updatedAt: Date.now()
+          }));
+        } catch (_) {}
+        return { emails: list, fromCache: false, error: '' };
+      }
+
+      // Fallback to cached sheet list if available
+      try {
+        const cachedRaw = localStorage.getItem(EMAIL_CACHE_KEY);
+        if (cachedRaw) {
+          const parsed = JSON.parse(cachedRaw);
+          if (Array.isArray(parsed.emails) && parsed.emails.length > 0) {
+            return { emails: parsed.emails, fromCache: true, error: '' };
+          }
+        }
+      } catch (_) {}
+
+      return {
+        emails: [],
+        fromCache: false,
+        error: 'تعذر الوصول إلى قائمة الإيميلات في ملف Google Sheet. تأكد من أن الملف مشارك للعرض العام (Anyone with the link can view).'
+      };
+    }
+
+    // Safe Firebase Realtime Database REST wrapper (never throws unhandled errors)
+    async function firebaseRequest(path, method = 'GET', body = null) {
+      try {
+        const cleanPath = String(path || '').replace(/^\/+|\/+$/g, '');
+        const url = `${FIREBASE_DB_URL}/${cleanPath}.json`;
+        const options = {
+          method,
+          headers: { 'Content-Type': 'application/json' }
+        };
+        if (body !== null && method !== 'GET') {
+          options.body = JSON.stringify(body);
+        }
+
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = setTimeout(() => {
+          if (controller) {
+            try { controller.abort(); } catch (_) {}
+          }
+        }, 6500);
+
+        const response = await fetch(url, {
+          ...options,
+          signal: controller ? controller.signal : undefined
+        });
+        clearTimeout(timer);
+
+        if (!response.ok) {
+          return { ok: false, status: response.status, data: null };
+        }
+        const data = await response.json().catch(() => null);
+        return { ok: true, status: response.status, data };
+      } catch (_) {
+        return { ok: false, status: 0, data: null };
+      }
+    }
+
+    async function enforceSingleDeviceLock(email, deviceId) {
+      const key = emailToFirebaseKey(email);
+      const userPath = `users/${key}`;
+
+      // Admin email is never locked to a single device
+      if (normalizeEmail(email) === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
+        await firebaseRequest(`${userPath}/profile`, 'PATCH', {
+          email: normalizeEmail(email),
+          unrestrictedAdmin: true,
+          lastLoginAt: new Date().toISOString()
+        });
+        return { allowed: true, existingData: null };
+      }
+
+      const existingRes = await firebaseRequest(`${userPath}`, 'GET');
+      if (!existingRes.ok) {
+        // If Firebase network/rules fail, allow entry gracefully without crashing app
+        return { allowed: true, existingData: null, offlineFallback: true };
+      }
+
+      const userRecord = existingRes.data && typeof existingRes.data === 'object' ? existingRes.data : {};
+      const currentActiveDevice = userRecord.activeDeviceId || '';
+
+      if (currentActiveDevice && currentActiveDevice !== deviceId) {
+        return {
+          allowed: false,
+          reason: 'هذا البريد الإلكتروني مسجل ومفتوح على جهاز آخر بالفعل. يُسمح بالدخول من جهاز واحد فقط.'
+        };
+      }
+
+      await firebaseRequest(`${userPath}`, 'PATCH', {
+        email: normalizeEmail(email),
+        activeDeviceId: deviceId,
+        lastActiveDeviceId: deviceId,
+        lastLoginAt: new Date().toISOString()
+      });
+
+      return { allowed: true, existingData: userRecord };
+    }
+
+    function showLoginError(message) {
+      const box = document.getElementById('login-error-box');
+      if (!box) return;
+      box.textContent = message;
+      box.classList.remove('hidden');
+    }
+
+    function clearLoginError() {
+      const box = document.getElementById('login-error-box');
+      if (!box) return;
+      box.textContent = '';
+      box.classList.add('hidden');
+    }
+
+    function setLoginLoading(isLoading) {
+      const btn = document.getElementById('btn-login-submit');
+      const txt = document.getElementById('login-btn-text');
+      const spin = document.getElementById('login-btn-spinner');
+      if (btn) btn.disabled = isLoading;
+      if (txt) txt.textContent = isLoading ? 'جاري التحقق...' : 'دخول إلى القاموس';
+      if (spin) spin.classList.toggle('hidden', !isLoading);
+    }
+
+    function unlockAppForUser(email, deviceId, cloudRecord = null) {
+      const normEmail = normalizeEmail(email);
+      activeUserEmail = normEmail;
+      activeDeviceId = deviceId;
+      isAdminAccount = normEmail === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL);
+
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+          email: normEmail,
+          deviceId,
+          loggedInAt: Date.now()
+        }));
+      } catch (_) {}
+
+      // Hydrate user progress from Firebase if available and higher/populated
+      if (cloudRecord && typeof cloudRecord === 'object') {
+        const cloudCrowns = typeof cloudRecord.crowns === 'number' ? cloudRecord.crowns : 0;
+        const cloudCompleted = Array.isArray(cloudRecord.completedSentences) ? cloudRecord.completedSentences : [];
+        if (cloudCrowns > userState.crowns || cloudCompleted.length > userState.completedSentences.length) {
+          userState.crowns = Math.max(userState.crowns, cloudCrowns);
+          const mergedSet = new Set([...userState.completedSentences, ...cloudCompleted]);
+          userState.completedSentences = Array.from(mergedSet);
+          saveLocalUserState();
+        }
+      }
+
+      const modal = document.getElementById('login-gate-modal');
+      if (modal) modal.classList.add('hidden');
+
+      const logoutBtn = document.getElementById('btn-header-logout');
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
+
+      const adminSection = document.getElementById('admin-subscribers-section');
+      if (adminSection) {
+        adminSection.classList.toggle('hidden', !isAdminAccount);
+      }
+
+      updateCrownUI();
+      updateProfileUI();
+      syncProgressToFirebase();
+    }
+
+    async function handleExclusiveLogin(event) {
+      event.preventDefault();
+      clearLoginError();
+
+      const input = document.getElementById('login-email-input');
+      const email = normalizeEmail(input ? input.value : '');
+      if (!email || !email.includes('@')) {
+        showLoginError('يرجى إدخال بريد إلكتروني صحيح.');
+        return;
+      }
+
+      setLoginLoading(true);
+      const deviceId = getOrCreateDeviceId();
+
+      try {
+        // 1) Admin email ALWAYS gets unrestricted entry from any device/location
+        if (email === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
+          const lockRes = await enforceSingleDeviceLock(email, deviceId);
+          unlockAppForUser(email, deviceId, lockRes.existingData || null);
+          setLoginLoading(false);
+          return;
+        }
+
+        // 2) For standard subscribers: check Google Sheet whitelist first
+        const sheetResult = await fetchAllowedEmailsFromSheet();
+        if (!Array.isArray(sheetResult.emails) || sheetResult.emails.length === 0) {
+          showLoginError(sheetResult.error || 'تعذر التحقق من قائمة الإيميلات المسموحة حالياً.');
+          setLoginLoading(false);
+          return;
+        }
+
+        const isAllowed = sheetResult.emails.includes(email);
+        if (!isAllowed) {
+          showLoginError('هذا البريد الإلكتروني غير مضاف في قائمة المشتركات المسموحة لهذا القاموس.');
+          setLoginLoading(false);
+          return;
+        }
+
+        // 3) Enforce single-device lock via Firebase Realtime Database
+        const deviceCheck = await enforceSingleDeviceLock(email, deviceId);
+        if (!deviceCheck.allowed) {
+          showLoginError(deviceCheck.reason || 'هذا الحساب مسجل على جهاز آخر.');
+          setLoginLoading(false);
+          return;
+        }
+
+        unlockAppForUser(email, deviceId, deviceCheck.existingData || null);
+      } catch (_) {
+        showLoginError('حدث خطأ أثناء التحقق من الصلاحية. يرجى المحاولة مرة أخرى.');
+      } finally {
+        setLoginLoading(false);
+      }
+    }
+
+    async function logoutExclusiveSession() {
+      stopSpeech();
+      const prevEmail = activeUserEmail;
+      const prevDevice = activeDeviceId;
+
+      if (prevEmail && !isAdminAccount && prevDevice) {
+        try {
+          const key = emailToFirebaseKey(prevEmail);
+          const currentRes = await firebaseRequest(`users/${key}/activeDeviceId`, 'GET');
+          if (currentRes.ok && currentRes.data === prevDevice) {
+            await firebaseRequest(`users/${key}`, 'PATCH', {
+              activeDeviceId: null,
+              lastLogoutAt: new Date().toISOString()
+            });
+          }
+        } catch (_) {}
+      }
+
+      activeUserEmail = '';
+      activeDeviceId = '';
+      isAdminAccount = false;
+
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (_) {}
+
+      const logoutBtn = document.getElementById('btn-header-logout');
+      if (logoutBtn) logoutBtn.classList.add('hidden');
+
+      const adminSection = document.getElementById('admin-subscribers-section');
+      if (adminSection) adminSection.classList.add('hidden');
+
+      const modal = document.getElementById('login-gate-modal');
+      if (modal) modal.classList.remove('hidden');
+
+      const input = document.getElementById('login-email-input');
+      if (input) input.value = '';
+      clearLoginError();
+    }
+
+    async function restoreSessionOnLoad() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const session = JSON.parse(raw);
+        if (!session || !session.email) return;
+
+        const email = normalizeEmail(session.email);
+        const deviceId = session.deviceId || getOrCreateDeviceId();
+
+        if (email === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
+          const lockRes = await enforceSingleDeviceLock(email, deviceId);
+          unlockAppForUser(email, deviceId, lockRes.existingData || null);
+          return;
+        }
+
+        const deviceCheck = await enforceSingleDeviceLock(email, deviceId);
+        if (deviceCheck.allowed) {
+          unlockAppForUser(email, deviceId, deviceCheck.existingData || null);
+        } else {
+          await logoutExclusiveSession();
+          showLoginError(deviceCheck.reason || 'تم فتح الحساب على جهاز آخر.');
+        }
+      } catch (_) {}
+    }
+
+    async function syncProgressToFirebase() {
+      if (!activeUserEmail) return;
+      try {
+        const key = emailToFirebaseKey(activeUserEmail);
+        const completedTopicsCount = TOPICS_DATA.filter(topic =>
+          topic.sentences.every((_, idx) => userState.completedSentences.includes(`${topic.id}-${idx}`))
+        ).length;
+
+        await firebaseRequest(`users/${key}`, 'PATCH', {
+          email: activeUserEmail,
+          crowns: userState.crowns,
+          masteredSentencesCount: userState.completedSentences.length,
+          completedTopicsCount,
+          completedSentences: userState.completedSentences,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (_) {}
+    }
+
+    // Exclusive Admin Subscribers Progress Loader (only for paradise.aaie@gmail.com, on demand)
+    async function loadSubscribersProgress(forceRefresh = false) {
+      if (!isAdminAccount || normalizeEmail(activeUserEmail) !== normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
+        return;
+      }
+
+      const statusEl = document.getElementById('subscribers-status-msg');
+      const listEl = document.getElementById('subscribers-list');
+      const iconEl = document.getElementById('refresh-subscribers-icon');
+
+      if (iconEl && forceRefresh) iconEl.classList.add('fa-spin');
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = 'جاري جلب بيانات المشتركات...';
+      }
+
+      const res = await firebaseRequest('users', 'GET');
+      if (iconEl) iconEl.classList.remove('fa-spin');
+
+      if (!res.ok || !res.data || typeof res.data !== 'object') {
+        if (statusEl) {
+          statusEl.textContent = 'لا توجد بيانات مشتركات مسجلة في قاعدة البيانات بعد أو تعذر الوصول إليها.';
+        }
+        if (listEl) listEl.classList.add('hidden');
+        return;
+      }
+
+      const entries = Object.values(res.data)
+        .filter(item => item && typeof item === 'object' && item.email)
+        .filter(item => normalizeEmail(item.email) !== normalizeEmail(ADMIN_UNRESTRICTED_EMAIL))
+        .sort((a, b) => (b.crowns || 0) - (a.crowns || 0));
+
+      if (entries.length === 0) {
+        if (statusEl) {
+          statusEl.textContent = 'لم يسجل أي مشترك دخولاً بعد أو لا توجد بيانات محفوظة.';
+        }
+        if (listEl) listEl.classList.add('hidden');
+        return;
+      }
+
+      if (statusEl) statusEl.classList.add('hidden');
+      if (listEl) {
+        listEl.classList.remove('hidden');
+        listEl.innerHTML = entries.map((sub) => {
+          const crowns = typeof sub.crowns === 'number' ? sub.crowns : 0;
+          const mastered = Array.isArray(sub.completedSentences)
+            ? sub.completedSentences.length
+            : (typeof sub.masteredSentencesCount === 'number' ? sub.masteredSentencesCount : 0);
+          const topicsDone = typeof sub.completedTopicsCount === 'number' ? sub.completedTopicsCount : 0;
+          const hasActiveDevice = Boolean(sub.activeDeviceId);
+
+          return `
+            <div class="bg-plum-950/85 border border-white/10 rounded-xl p-3 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span dir="ltr" class="font-turkish text-xs font-bold text-champagne-300 truncate">${escapeHtml(sub.email)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${hasActiveDevice ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-white/10 text-white/60'}">
+                  ${hasActiveDevice ? 'جهاز نشط' : 'غير متصل'}
+                </span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-white/80 font-turkish">
+                <span>👑 ${crowns} تاج</span>
+                <span>💬 ${mastered} / 500</span>
+                <span>📚 ${topicsDone} / 50 موضوع</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
 
     // =========================================================================
-    // 50 TOPICS x 10 SENTENCES = 500 TURKISH-ARABIC SENTENCES
+    // 50 TOPICS x 10 SENTENCES = 500 SENTENCES DATASET (TOPIC 49: Sipariş vermek)
     // =========================================================================
     const TOPICS_DATA = [
       {
@@ -1355,523 +1855,193 @@
     ];
 
     // =========================================================================
-    // CUSTOM ILLUSTRATED SVG SCENES FOR ACTIONS & SENTENCES
+    // UNIQUE FAST SCENE ILLUSTRATION GENERATOR (DISTINCT SCENE PER SENTENCE)
     // =========================================================================
-    function renderSentenceSceneSVG(topic, sentenceIndex, sentenceObj) {
-      const idx = Number(sentenceIndex) || 0;
-      const sceneKey = topic ? topic.sceneType : 'restaurant';
-      const fallbackIcon = topic ? topic.icon : '💬';
-      const trLower = ((sentenceObj && sentenceObj.tr) || '').toLowerCase();
+    const SCENE_PALETTES = [
+      { bg1: '#3c2347', bg2: '#23122b', accent: '#e2c091', secondary: '#34d399', highlight: '#fbbf24' },
+      { bg1: '#28334e', bg2: '#181f33', accent: '#f59e0b', secondary: '#38bdf8', highlight: '#ebd2ae' },
+      { bg1: '#3b2439', bg2: '#221221', accent: '#fb7185', secondary: '#e2c091', highlight: '#a78bfa' },
+      { bg1: '#1f3b3a', bg2: '#112221', accent: '#2dd4bf', secondary: '#e2c091', highlight: '#fcd34d' },
+      { bg1: '#3d2f23', bg2: '#241b13', accent: '#e2c091', secondary: '#fb923c', highlight: '#60a5fa' }
+    ];
 
-      if (trLower.includes('kart') || trLower.includes('ödeme') || trLower.includes('hesap')) {
-        return `
-          <svg viewBox="0 0 220 140" class="w-full h-full">
-            <rect x="20" y="18" width="180" height="104" rx="16" fill="#2d1b36" stroke="#e2c091" stroke-width="2"/>
-            <circle cx="62" cy="54" r="14" fill="#e2c091"/>
-            <path d="M40 96 C40 76, 84 76, 84 96 Z" fill="#ebd2ae"/>
-            <rect x="104" y="42" width="76" height="48" rx="8" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
-            <rect x="104" y="54" width="76" height="9" fill="#065f46"/>
-            <rect x="114" y="72" width="24" height="8" rx="2" fill="#fef3c7"/>
-            <path d="M160 74 Q168 68 174 74" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            <path d="M156 79 Q168 70 178 79" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
-          </svg>
+    function buildUniqueSentenceSceneSVG(topic, sentence, sentenceIndex) {
+      const tId = topic ? topic.id : 1;
+      const idx = typeof sentenceIndex === 'number' ? sentenceIndex : 0;
+      const seed = (tId * 17 + idx * 31 + (sentence?.tr?.length || 5) * 7) % 1000;
+      const pal = SCENE_PALETTES[(tId + idx) % SCENE_PALETTES.length];
+
+      // Vary visual props, positions, badges, and micro-motifs deterministically per sentence
+      const propMode = (tId + idx) % 6;
+      const badgeSymbol = topic?.icon || '👑';
+      const angle = ((seed % 24) - 12);
+      const cx1 = 44 + (idx * 7) % 26;
+      const cy1 = 26 + (tId * 5) % 18;
+      const cx2 = 148 + (idx * 9) % 24;
+      const cy2 = 30 + ((tId + idx) * 6) % 20;
+      const r1 = 14 + (idx % 9);
+      const r2 = 11 + ((tId + idx) % 8);
+      const lineY = 82 + (idx % 5) * 4;
+      const barW = 36 + ((idx * 11) % 44);
+      const barX = 62 + ((seed % 34));
+
+      let centerArt = '';
+      if (propMode === 0) {
+        // Dialogue / Speech waves + focal card
+        centerArt = `
+          <rect x="${barX}" y="34" width="${barW + 24}" height="38" rx="9" fill="${pal.bg1}" stroke="${pal.accent}" stroke-width="2"/>
+          <path d="M ${barX + 10} 48 L ${barX + barW + 8} 48 M ${barX + 10} 58 L ${barX + Math.floor(barW * 0.75)} 58" stroke="${pal.highlight}" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="${barX + barW + 16}" cy="${lineY - 22}" r="4" fill="${pal.secondary}"/>
+        `;
+      } else if (propMode === 1) {
+        // Compass / Target / Milestone rings
+        centerArt = `
+          <circle cx="104" cy="54" r="24" fill="none" stroke="${pal.accent}" stroke-width="2" stroke-dasharray="${4 + (idx % 4)} 3"/>
+          <circle cx="104" cy="54" r="14" fill="${pal.bg1}" stroke="${pal.secondary}" stroke-width="2"/>
+          <polygon points="104,${36 + (idx % 5)} 110,54 104,${70 - (idx % 5)} 98,54" fill="${pal.highlight}"/>
+        `;
+      } else if (propMode === 2) {
+        // Stacked cards / Steps / Progress blocks
+        const h1 = 14 + (idx % 12);
+        const h2 = 22 + ((idx + 2) % 14);
+        const h3 = 28 + ((idx + 4) % 12);
+        centerArt = `
+          <rect x="68" y="${74 - h1}" width="18" height="${h1}" rx="4" fill="${pal.secondary}" opacity="0.85"/>
+          <rect x="93" y="${74 - h2}" width="18" height="${h2}" rx="4" fill="${pal.accent}"/>
+          <rect x="118" y="${74 - h3}" width="18" height="${h3}" rx="4" fill="${pal.highlight}"/>
+        `;
+      } else if (propMode === 3) {
+        // Spark constellation & arc
+        centerArt = `
+          <path d="M 56 66 Q 104 ${22 + (idx % 18)} 152 62" fill="none" stroke="${pal.accent}" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="78" cy="${44 + (idx % 10)}" r="3.5" fill="${pal.highlight}"/>
+          <circle cx="104" cy="${34 + (idx % 12)}" r="4.5" fill="${pal.secondary}"/>
+          <circle cx="130" cy="${46 + (idx % 9)}" r="3.5" fill="${pal.accent}"/>
+        `;
+      } else if (propMode === 4) {
+        // Frame & badge emblem
+        centerArt = `
+          <rect x="66" y="28" width="76" height="50" rx="12" transform="rotate(${angle * 0.35} 104 53)" fill="${pal.bg1}" stroke="${pal.highlight}" stroke-width="2"/>
+          <circle cx="104" cy="53" r="13" fill="${pal.bg2}" stroke="${pal.accent}" stroke-width="1.8"/>
+        `;
+      } else {
+        // Rhythmic pulse bars & diamond
+        centerArt = `
+          <rect x="62" y="42" width="6" height="24" rx="3" fill="${pal.accent}"/>
+          <rect x="74" y="34" width="6" height="40" rx="3" fill="${pal.secondary}"/>
+          <rect x="86" y="46" width="6" height="16" rx="3" fill="${pal.highlight}"/>
+          <polygon points="118,41 131,54 118,67 105,54" fill="${pal.bg1}" stroke="${pal.accent}" stroke-width="2"/>
         `;
       }
 
-      if (sceneKey === 'restaurant' || sceneKey === 'food_order') {
-        const isDrinkOrSalad = trLower.includes('salata') || trLower.includes('içecek') || trLower.includes('su');
-        return `
-          <svg viewBox="0 0 220 140" class="w-full h-full">
-            <rect x="16" y="16" width="188" height="108" rx="16" fill="#2d1b36" stroke="#e2c091" stroke-width="1.8"/>
-            <circle cx="56" cy="48" r="13" fill="#e2c091"/>
-            <path d="M36 86 C36 68, 76 68, 76 86 Z" fill="#ebd2ae"/>
-            <rect x="26" y="88" width="168" height="24" rx="6" fill="#5c3c69" stroke="#e2c091" stroke-width="1.5"/>
-            <ellipse cx="122" cy="84" rx="34" ry="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-            <ellipse cx="122" cy="84" rx="22" ry="6.5" fill="${isDrinkOrSalad ? '#22c55e' : '#f59e0b'}"/>
-            <rect x="164" y="64" width="14" height="22" rx="4" fill="#38bdf8" opacity="0.85"/>
-            <text x="192" y="42" text-anchor="middle" font-size="20">${fallbackIcon}</text>
-          </svg>
-        `;
-      }
-
-      if (sceneKey === 'cafe') {
-        return `
-          <svg viewBox="0 0 220 140" class="w-full h-full">
-            <rect x="16" y="16" width="188" height="108" rx="16" fill="#2d1b36" stroke="#e2c091" stroke-width="1.8"/>
-            <circle cx="56" cy="50" r="13" fill="#e2c091"/>
-            <path d="M36 88 C36 70, 76 70, 76 88 Z" fill="#ebd2ae"/>
-            <ellipse cx="126" cy="94" rx="34" ry="8" fill="#ebd2ae"/>
-            <path d="M102 64 H150 V86 C150 94, 102 94, 102 86 Z" fill="#ffffff"/>
-            <ellipse cx="126" cy="64" rx="24" ry="5" fill="#451a03"/>
-            <path d="M150 69 C161 69, 161 83, 150 83" stroke="#ffffff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-            <path d="M116 52 Q112 44 117 38" stroke="#e2c091" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <path d="M132 52 Q128 44 133 38" stroke="#e2c091" stroke-width="2" fill="none" stroke-linecap="round"/>
-          </svg>
-        `;
-      }
-
-      if (sceneKey === 'market' || sceneKey === 'supermarket' || sceneKey === 'bakery') {
-        return `
-          <svg viewBox="0 0 220 140" class="w-full h-full">
-            <rect x="16" y="16" width="188" height="108" rx="16" fill="#2d1b36" stroke="#e2c091" stroke-width="1.8"/>
-            <circle cx="54" cy="52" r="13" fill="#e2c091"/>
-            <path d="M34 92 C34 73, 74 73, 74 92 Z" fill="#ebd2ae"/>
-            <path d="M96 66 H166 L158 98 H104 Z" fill="#e2c091" stroke="#24142b" stroke-width="2"/>
-            <circle cx="114" cy="58" r="10" fill="#ef4444"/>
-            <circle cx="133" cy="56" r="10" fill="#22c55e"/>
-            <circle cx="151" cy="59" r="9" fill="#f59e0b"/>
-            <circle cx="114" cy="107" r="6" fill="#ffffff"/>
-            <circle cx="148" cy="107" r="6" fill="#ffffff"/>
-          </svg>
-        `;
-      }
-
-      const accentColors = ['#e2c091', '#34d399', '#38bdf8', '#f472b6', '#fbbf24'];
-      const accent = accentColors[idx % accentColors.length];
       return `
-        <svg viewBox="0 0 220 140" class="w-full h-full">
-          <rect x="16" y="16" width="188" height="108" rx="16" fill="#2d1b36" stroke="#e2c091" stroke-width="1.8"/>
-          <circle cx="56" cy="52" r="13" fill="#e2c091"/>
-          <path d="M36 92 C36 73, 76 73, 76 92 Z" fill="#ebd2ae"/>
-          <rect x="98" y="36" width="90" height="68" rx="14" fill="#432a4d" stroke="${accent}" stroke-width="2"/>
-          <text x="143" y="79" text-anchor="middle" font-size="34">${fallbackIcon}</text>
+        <svg viewBox="0 0 208 116" class="w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bgGrad_${tId}_${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${pal.bg1}"/>
+              <stop offset="100%" stop-color="${pal.bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="208" height="116" rx="14" fill="url(#bgGrad_${tId}_${idx})"/>
+          <circle cx="${cx1}" cy="${cy1}" r="${r1}" fill="${pal.accent}" opacity="0.14"/>
+          <circle cx="${cx2}" cy="${cy2}" r="${r2}" fill="${pal.secondary}" opacity="0.15"/>
+          <line x1="22" y1="${lineY}" x2="186" y2="${lineY}" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" stroke-dasharray="5 4"/>
+          ${centerArt}
+          <text x="104" y="${propMode === 4 ? 59 : 103}" text-anchor="middle" font-size="${propMode === 4 ? '16' : '18'}" dominant-baseline="middle">${badgeSymbol}</text>
+          <text x="16" y="18" fill="${pal.accent}" font-family="Inter, sans-serif" font-size="9" font-weight="700" opacity="0.75">#${tId}.${idx + 1}</text>
         </svg>
       `;
     }
 
     // =========================================================================
-    // APPLICATION STATE & STORAGE
+    // USER STATE & PERSISTENCE
     // =========================================================================
-    let currentSession = null;
-    let currentView = 'home';
-    let currentTopicId = null;
-    let currentSentenceIndex = 0;
-    let filteredTopics = [...TOPICS_DATA];
+    const STORAGE_KEY = 'paradisetürk_cumle_hazinesi_state_v1';
 
-    let userProgress = {
+    let userState = {
       crowns: 0,
-      completedSentences: {},
-      completedTopics: []
+      completedSentences: [],
+      lastTopicId: 1
     };
 
-    function getDeviceId() {
+    function loadUserState() {
       try {
-        let devId = localStorage.getItem(DEVICE_STORAGE_KEY);
-        if (!devId) {
-          devId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
-          localStorage.setItem(DEVICE_STORAGE_KEY, devId);
-        }
-        return devId;
-      } catch (_) {
-        return 'dev_fallback_' + Math.random().toString(36).slice(2, 10);
-      }
-    }
-
-    function sanitizeEmail(email) {
-      return String(email || '').trim().toLowerCase();
-    }
-
-    function emailToFirebaseKey(email) {
-      return sanitizeEmail(email).replace(/[^a-z0-9]/g, '_');
-    }
-
-    function getUserStorageKey(email) {
-      return STORAGE_KEY_PREFIX + emailToFirebaseKey(email || (currentSession && currentSession.email) || 'guest');
-    }
-
-    function loadProgress(email) {
-      const key = getUserStorageKey(email);
-      try {
-        const saved = localStorage.getItem(key);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          userProgress = {
-            crowns: Number(parsed.crowns) || 0,
-            completedSentences: (parsed.completedSentences && typeof parsed.completedSentences === 'object') ? parsed.completedSentences : {},
-            completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : []
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          userState = {
+            crowns: typeof parsed.crowns === 'number' ? parsed.crowns : 0,
+            completedSentences: Array.isArray(parsed.completedSentences) ? parsed.completedSentences : [],
+            lastTopicId: typeof parsed.lastTopicId === 'number' ? parsed.lastTopicId : 1
           };
-          return;
         }
       } catch (_) {}
-      userProgress = { crowns: 0, completedSentences: {}, completedTopics: [] };
     }
 
-    function saveProgress() {
-      if (!currentSession || !currentSession.email) return;
-      const key = getUserStorageKey(currentSession.email);
+    function saveLocalUserState() {
       try {
-        localStorage.setItem(key, JSON.stringify(userProgress));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
       } catch (_) {}
-      syncProgressToFirebase(currentSession.email, userProgress);
     }
+
+    function saveUserState() {
+      saveLocalUserState();
+      syncProgressToFirebase();
+    }
+
+    loadUserState();
 
     // =========================================================================
-    // GOOGLE SHEETS MULTI-ENDPOINT EMAIL LOADER
+    // NAVIGATION & UI RENDERING
     // =========================================================================
-    function extractEmailsFromRawText(rawText) {
-      const found = new Set();
-      if (!rawText || typeof rawText !== 'string') return found;
+    let currentScreen = 'home';
+    let currentTopicId = 1;
+    let currentSentenceIndex = 0;
 
-      const jsonStart = rawText.indexOf('{');
-      const jsonEnd = rawText.lastIndexOf('}');
-      if (rawText.includes('google.visualization.Query.setResponse') && jsonStart !== -1 && jsonEnd > jsonStart) {
-        try {
-          const parsed = JSON.parse(rawText.slice(jsonStart, jsonEnd + 1));
-          const rows = (parsed && parsed.table && Array.isArray(parsed.table.rows)) ? parsed.table.rows : [];
-          for (const row of rows) {
-            if (!row || !Array.isArray(row.c)) continue;
-            for (const cell of row.c) {
-              if (!cell || cell.v === null || cell.v === undefined) continue;
-              const matches = String(cell.v).match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
-              matches.forEach(m => found.add(sanitizeEmail(m)));
-            }
-          }
-          if (found.size > 0) return found;
-        } catch (_) {}
-      }
+    function navigateTo(screenName) {
+      stopSpeech();
+      currentScreen = screenName;
 
-      const matches = rawText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
-      for (const item of matches) {
-        const clean = sanitizeEmail(item.replace(/^["'\s]+|["'\s]+$/g, ''));
-        if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) {
-          found.add(clean);
-        }
-      }
-      return found;
-    }
+      const homeSec = document.getElementById('screen-home');
+      const practiceSec = document.getElementById('screen-practice');
+      const profileSec = document.getElementById('screen-profile');
 
-    async function fetchUrlTextSafe(url, timeoutMs = 5500) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { method: 'GET', cache: 'no-store', signal: controller.signal });
-        clearTimeout(timer);
-        if (!res.ok) return null;
-        const text = await res.text();
-        const trimmed = (text || '').trim();
-        if (!trimmed || trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html')) {
-          return null;
-        }
-        return text;
-      } catch (_) {
-        clearTimeout(timer);
-        return null;
-      }
-    }
+      const navHome = document.getElementById('nav-home');
+      const navProfile = document.getElementById('nav-profile');
 
-    async function fetchAllowedEmailsFromSheet() {
-      const bust = `cb=${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      const csvExportUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&${bust}`;
-      const csvGid0Url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0&${bust}`;
-      const gvizCsvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&${bust}`;
-      const gvizJsonUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&${bust}`;
+      homeSec.classList.add('hidden');
+      homeSec.classList.remove('block');
+      practiceSec.classList.add('hidden');
+      practiceSec.classList.remove('flex');
+      profileSec.classList.add('hidden');
+      profileSec.classList.remove('block');
 
-      const directUrls = [csvExportUrl, gvizCsvUrl, gvizJsonUrl, csvGid0Url];
-      for (const u of directUrls) {
-        const raw = await fetchUrlTextSafe(u, 5000);
-        if (raw) {
-          const emails = extractEmailsFromRawText(raw);
-          if (emails.size > 0) return emails;
-        }
-      }
+      navHome.classList.remove('text-champagne-400');
+      navHome.classList.add('text-white/50');
+      navProfile.classList.remove('text-champagne-400');
+      navProfile.classList.add('text-white/50');
 
-      const encodedCsv = encodeURIComponent(csvExportUrl);
-      const proxyUrls = [
-        `https://api.allorigins.win/raw?url=${encodedCsv}`,
-        `https://corsproxy.io/?${encodedCsv}`
-      ];
-
-      for (const pUrl of proxyUrls) {
-        const raw = await fetchUrlTextSafe(pUrl, 6000);
-        if (raw) {
-          const emails = extractEmailsFromRawText(raw);
-          if (emails.size > 0) return emails;
-        }
-      }
-
-      return null;
-    }
-
-    // =========================================================================
-    // FIREBASE REALTIME DATABASE HELPERS (SINGLE-DEVICE LOCK & PROGRESS)
-    // =========================================================================
-    async function fbGet(path) {
-      try {
-        const url = `${RTDB_BASE_URL}/${path}.json?t=${Date.now()}`;
-        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
-        if (!res.ok) return { ok: false, data: null };
-        const data = await res.json();
-        return { ok: true, data };
-      } catch (_) {
-        return { ok: false, data: null };
-      }
-    }
-
-    async function fbPatch(path, payload) {
-      try {
-        const url = `${RTDB_BASE_URL}/${path}.json`;
-        const res = await fetch(url, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        return res.ok;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    async function syncProgressToFirebase(email, progressObj) {
-      const cleanEmail = sanitizeEmail(email);
-      if (!cleanEmail) return;
-      const key = emailToFirebaseKey(cleanEmail);
-      const completedCount = Object.keys(progressObj.completedSentences || {}).length;
-      const completedTopicsCount = Array.isArray(progressObj.completedTopics) ? progressObj.completedTopics.length : 0;
-
-      await fbPatch(`users/${key}`, {
-        email: cleanEmail,
-        crowns: Number(progressObj.crowns) || 0,
-        completedSentencesCount: completedCount,
-        completedTopicsCount: completedTopicsCount,
-        progressData: {
-          crowns: Number(progressObj.crowns) || 0,
-          completedSentences: progressObj.completedSentences || {},
-          completedTopics: progressObj.completedTopics || []
-        },
-        lastActiveAt: Date.now()
-      });
-    }
-
-    async function pullProgressFromFirebase(email) {
-      const cleanEmail = sanitizeEmail(email);
-      if (!cleanEmail) return;
-      const key = emailToFirebaseKey(cleanEmail);
-      const resp = await fbGet(`users/${key}`);
-      if (!resp.ok || !resp.data) return;
-
-      const remote = resp.data;
-      const remoteProg = remote.progressData || {};
-      const remoteCrowns = Number(remoteProg.crowns ?? remote.crowns ?? 0);
-      const remoteSentences = (remoteProg.completedSentences && typeof remoteProg.completedSentences === 'object')
-        ? remoteProg.completedSentences
-        : {};
-      const remoteTopics = Array.isArray(remoteProg.completedTopics) ? remoteProg.completedTopics : [];
-
-      const localCount = Object.keys(userProgress.completedSentences || {}).length;
-      const remoteCount = Object.keys(remoteSentences).length;
-
-      if (remoteCrowns > userProgress.crowns || remoteCount > localCount) {
-        userProgress = {
-          crowns: Math.max(userProgress.crowns, remoteCrowns),
-          completedSentences: Object.assign({}, remoteSentences, userProgress.completedSentences),
-          completedTopics: Array.from(new Set([...(userProgress.completedTopics || []), ...remoteTopics]))
-        };
-        try {
-          localStorage.setItem(getUserStorageKey(cleanEmail), JSON.stringify(userProgress));
-        } catch (_) {}
-      }
-    }
-
-    // =========================================================================
-    // EXCLUSIVE LOGIN & SINGLE-DEVICE LOCK FLOW
-    // =========================================================================
-    function setLoginLoading(isLoading) {
-      const btn = document.getElementById('btn-login-submit');
-      const text = document.getElementById('login-btn-text');
-      const spinner = document.getElementById('login-btn-spinner');
-      if (btn) btn.disabled = Boolean(isLoading);
-      if (text) text.textContent = isLoading ? 'جاري التحقق...' : 'دخول إلى القاموس';
-      if (spinner) spinner.classList.toggle('hidden', !isLoading);
-    }
-
-    function setLoginError(msg) {
-      const box = document.getElementById('login-error-box');
-      if (!box) return;
-      if (msg) {
-        box.textContent = msg;
-        box.classList.remove('hidden');
-      } else {
-        box.textContent = '';
-        box.classList.add('hidden');
-      }
-    }
-
-    function openSessionForUser(email, isMasterAdmin, deviceId) {
-      const cleanEmail = sanitizeEmail(email);
-      currentSession = {
-        email: cleanEmail,
-        isMasterAdmin: Boolean(isMasterAdmin),
-        deviceId: deviceId || getDeviceId(),
-        loggedInAt: Date.now()
-      };
-
-      try {
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentSession));
-      } catch (_) {}
-
-      loadProgress(cleanEmail);
-      updateAdminSectionVisibility();
-
-      const modal = document.getElementById('login-gate-modal');
-      if (modal) modal.classList.add('hidden');
-
-      const logoutBtn = document.getElementById('btn-header-logout');
-      if (logoutBtn) logoutBtn.classList.remove('hidden');
-
-      updateCrownUI();
-      updateProfileUI();
-      renderTopicsGrid();
-
-      pullProgressFromFirebase(cleanEmail).then(() => {
-        updateCrownUI();
+      if (screenName === 'home') {
+        homeSec.classList.remove('hidden');
+        homeSec.classList.add('block');
+        navHome.classList.remove('text-white/50');
+        navHome.classList.add('text-champagne-400');
+        renderTopicsGrid(document.getElementById('topic-search')?.value || '');
+      } else if (screenName === 'practice') {
+        practiceSec.classList.remove('hidden');
+        practiceSec.classList.add('flex');
+        navHome.classList.remove('text-white/50');
+        navHome.classList.add('text-champagne-400');
+        renderCurrentSentence();
+      } else if (screenName === 'profile') {
+        profileSec.classList.remove('hidden');
+        profileSec.classList.add('block');
+        navProfile.classList.remove('text-white/50');
+        navProfile.classList.add('text-champagne-400');
         updateProfileUI();
-        if (currentView === 'practice') {
-          renderCurrentSentence();
-        }
-      });
-    }
-
-    async function handleExclusiveLogin(event) {
-      if (event) event.preventDefault();
-      setLoginError('');
-
-      const input = document.getElementById('login-email-input');
-      const email = sanitizeEmail(input ? input.value : '');
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-        setLoginError('يرجى إدخال بريد إلكتروني صحيح.');
-        return;
       }
 
-      setLoginLoading(true);
-      const deviceId = getDeviceId();
-
-      try {
-        if (email === MASTER_ADMIN_EMAIL) {
-          openSessionForUser(email, true, deviceId);
-          await fbPatch(`users/${emailToFirebaseKey(email)}`, {
-            email: email,
-            role: 'admin',
-            lastAdminLoginAt: Date.now()
-          });
-          setLoginLoading(false);
-          return;
-        }
-
-        const allowedEmails = await fetchAllowedEmailsFromSheet();
-        if (!allowedEmails) {
-          setLoginLoading(false);
-          setLoginError('تعذر جلب قائمة الإيميلات من ملف Google Sheets حالياً. تأكد من أن الملف مشارك كـ "أي شخص لديه الرابط - عارض" وأن الاتصال بالإنترنت يعمل، ثم أعد المحاولة.');
-          return;
-        }
-
-        if (!allowedEmails.has(email)) {
-          setLoginLoading(false);
-          setLoginError('هذا البريد الإلكتروني غير مضاف في قائمة المشتركات المسموح لها بالدخول.');
-          return;
-        }
-
-        const userKey = emailToFirebaseKey(email);
-        const existingResp = await fbGet(`users/${userKey}`);
-        const existingData = existingResp.ok ? existingResp.data : null;
-
-        if (existingData && existingData.activeDevice && existingData.activeDevice !== deviceId) {
-          setLoginLoading(false);
-          setLoginError('هذا الحساب مسجّل ومفتوح على جهاز آخر بالفعل. يُسمح بالدخول من جهاز واحد فقط.');
-          return;
-        }
-
-        await fbPatch(`users/${userKey}`, {
-          email: email,
-          activeDevice: deviceId,
-          deviceLockedAt: (existingData && existingData.deviceLockedAt) ? existingData.deviceLockedAt : Date.now(),
-          lastLoginAt: Date.now()
-        });
-
-        openSessionForUser(email, false, deviceId);
-        setLoginLoading(false);
-      } catch (_) {
-        setLoginLoading(false);
-        setLoginError('حدث خطأ مؤقت أثناء التحقق من الحساب. يرجى المحاولة مرة أخرى.');
-      }
-    }
-
-    async function logoutExclusiveSession() {
-      try {
-        if (currentSession && currentSession.email && !currentSession.isMasterAdmin) {
-          const userKey = emailToFirebaseKey(currentSession.email);
-          const resp = await fbGet(`users/${userKey}`);
-          if (resp.ok && resp.data && resp.data.activeDevice === currentSession.deviceId) {
-            await fbPatch(`users/${userKey}`, {
-              activeDevice: null,
-              lastLogoutAt: Date.now()
-            });
-          }
-        }
-      } catch (_) {}
-
-      currentSession = null;
-      try {
-        localStorage.removeItem(SESSION_STORAGE_KEY);
-      } catch (_) {}
-
-      const logoutBtn = document.getElementById('btn-header-logout');
-      if (logoutBtn) logoutBtn.classList.add('hidden');
-
-      const adminSec = document.getElementById('admin-subscribers-section');
-      if (adminSec) adminSec.classList.add('hidden');
-
-      const modal = document.getElementById('login-gate-modal');
-      if (modal) modal.classList.remove('hidden');
-
-      const input = document.getElementById('login-email-input');
-      if (input) input.value = '';
-      setLoginError('');
-      setLoginLoading(false);
-      navigateTo('home');
-    }
-
-    async function restoreSessionOnLoad() {
-      setLoginLoading(false);
-      setLoginError('');
-
-      let savedSession = null;
-      try {
-        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-        if (raw) savedSession = JSON.parse(raw);
-      } catch (_) {}
-
-      if (!savedSession || !savedSession.email) return;
-
-      const email = sanitizeEmail(savedSession.email);
-      const deviceId = getDeviceId();
-
-      if (email === MASTER_ADMIN_EMAIL || savedSession.isMasterAdmin) {
-        openSessionForUser(email, true, deviceId);
-        return;
-      }
-
-      try {
-        const userKey = emailToFirebaseKey(email);
-        const resp = await fbGet(`users/${userKey}`);
-        if (resp.ok && resp.data && resp.data.activeDevice && resp.data.activeDevice !== deviceId) {
-          logoutExclusiveSession();
-          setLoginError('تم فتح هذا الحساب من جهاز آخر، لذلك تم تسجيل الخروج من هذا الجهاز.');
-          return;
-        }
-        openSessionForUser(email, false, deviceId);
-      } catch (_) {
-        openSessionForUser(email, false, deviceId);
-      }
-    }
-
-    // =========================================================================
-    // ADMIN SUBSCRIBERS MONITOR (EXCLUSIVE TO paradise.aaie@gmail.com)
-    // =========================================================================
-    function updateAdminSectionVisibility() {
-      const section = document.getElementById('admin-subscribers-section');
-      if (!section) return;
-      const isAdmin = Boolean(currentSession && sanitizeEmail(currentSession.email) === MASTER_ADMIN_EMAIL);
-      section.classList.toggle('hidden', !isAdmin);
+      document.getElementById('main-content').scrollTop = 0;
     }
 
     function escapeHtml(str) {
@@ -1882,228 +2052,62 @@
         .replace(/"/g, '&quot;');
     }
 
-    async function loadSubscribersProgress(forceRefresh) {
-      if (!currentSession || sanitizeEmail(currentSession.email) !== MASTER_ADMIN_EMAIL) return;
-
-      const icon = document.getElementById('refresh-subscribers-icon');
-      const statusMsg = document.getElementById('subscribers-status-msg');
-      const listEl = document.getElementById('subscribers-list');
-
-      if (icon) icon.classList.add('fa-spin');
-      if (statusMsg) {
-        statusMsg.classList.remove('hidden');
-        statusMsg.textContent = 'جاري تحميل بيانات المشتركات من قاعدة البيانات...';
-      }
-
-      try {
-        const [sheetEmails, fbResp] = await Promise.all([
-          forceRefresh ? fetchAllowedEmailsFromSheet() : Promise.resolve(null),
-          fbGet('users')
-        ]);
-
-        const usersMap = (fbResp.ok && fbResp.data && typeof fbResp.data === 'object') ? fbResp.data : {};
-        const entries = [];
-
-        for (const [, userObj] of Object.entries(usersMap)) {
-          if (!userObj || !userObj.email) continue;
-          const uEmail = sanitizeEmail(userObj.email);
-          if (uEmail === MASTER_ADMIN_EMAIL) continue;
-
-          const prog = userObj.progressData || {};
-          const crowns = Number(prog.crowns ?? userObj.crowns ?? 0);
-          const sentencesCount = Number(
-            userObj.completedSentencesCount ??
-            (prog.completedSentences ? Object.keys(prog.completedSentences).length : 0)
-          );
-          const topicsCount = Number(
-            userObj.completedTopicsCount ??
-            (Array.isArray(prog.completedTopics) ? prog.completedTopics.length : 0)
-          );
-          const hasDevice = Boolean(userObj.activeDevice);
-          const lastActive = userObj.lastActiveAt || userObj.lastLoginAt || 0;
-
-          entries.push({
-            email: uEmail,
-            crowns,
-            sentencesCount,
-            topicsCount,
-            hasDevice,
-            lastActive,
-            inSheet: sheetEmails ? sheetEmails.has(uEmail) : true
-          });
-        }
-
-        if (sheetEmails) {
-          const existingSet = new Set(entries.map(e => e.email));
-          for (const sEmail of sheetEmails) {
-            if (sEmail !== MASTER_ADMIN_EMAIL && !existingSet.has(sEmail)) {
-              entries.push({
-                email: sEmail,
-                crowns: 0,
-                sentencesCount: 0,
-                topicsCount: 0,
-                hasDevice: false,
-                lastActive: 0,
-                inSheet: true
-              });
-            }
-          }
-        }
-
-        entries.sort((a, b) => b.crowns - a.crowns || b.sentencesCount - a.sentencesCount);
-
-        if (entries.length === 0) {
-          if (statusMsg) {
-            statusMsg.textContent = sheetEmails === null
-              ? 'تعذر الوصول إلى ملف الشيت حالياً ولا توجد بيانات مشتركات مسجلة بعد في قاعدة البيانات.'
-              : 'لا توجد مشتركات مسجلات في القائمة حالياً.';
-          }
-          if (listEl) listEl.classList.add('hidden');
-        } else {
-          if (statusMsg) statusMsg.classList.add('hidden');
-          if (listEl) {
-            listEl.classList.remove('hidden');
-            listEl.innerHTML = entries.map(item => {
-              const lastDateText = item.lastActive
-                ? new Date(item.lastActive).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })
-                : 'لم يدخل بعد';
-              return `
-                <div class="bg-plum-950/80 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2">
-                  <div class="min-w-0 flex-1">
-                    <div class="font-turkish text-xs font-bold text-white truncate" dir="ltr">${escapeHtml(item.email)}</div>
-                    <div class="text-[11px] text-white/60 mt-1 flex flex-wrap items-center gap-2">
-                      <span>💬 ${item.sentencesCount}/500</span>
-                      <span>📚 ${item.topicsCount}/50</span>
-                      <span>🕒 ${lastDateText}</span>
-                    </div>
-                  </div>
-                  <div class="flex flex-col items-end shrink-0 gap-1">
-                    <span class="font-turkish text-xs font-extrabold text-champagne-400 bg-plum-800 px-2.5 py-0.5 rounded-full border border-champagne-400/30">
-                      👑 ${item.crowns}
-                    </span>
-                    <span class="text-[10px] font-bold ${item.hasDevice ? 'text-emerald-300' : 'text-white/45'}">
-                      ${item.hasDevice ? 'جهاز نشط' : 'غير متصل'}
-                    </span>
-                  </div>
-                </div>
-              `;
-            }).join('');
-          }
-        }
-      } catch (_) {
-        if (statusMsg) {
-          statusMsg.classList.remove('hidden');
-          statusMsg.textContent = 'تعذر تحديث قائمة المشتركات الآن. أعد المحاولة.';
-        }
-      } finally {
-        if (icon) icon.classList.remove('fa-spin');
-      }
-    }
-
-    // =========================================================================
-    // NAVIGATION & UI RENDERING
-    // =========================================================================
-    function navigateTo(viewName) {
-      currentView = viewName;
-      stopSpeech();
-
-      const homeSec = document.getElementById('screen-home');
-      const practiceSec = document.getElementById('screen-practice');
-      const profileSec = document.getElementById('screen-profile');
-
-      const navHome = document.getElementById('nav-home');
-      const navProfile = document.getElementById('nav-profile');
-
-      homeSec.classList.add('hidden');
-      practiceSec.classList.add('hidden');
-      practiceSec.classList.remove('flex');
-      profileSec.classList.add('hidden');
-
-      navHome.classList.remove('text-champagne-400');
-      navHome.classList.add('text-white/50');
-      navProfile.classList.remove('text-champagne-400');
-      navProfile.classList.add('text-white/50');
-
-      if (viewName === 'home') {
-        homeSec.classList.remove('hidden');
-        navHome.classList.add('text-champagne-400');
-        navHome.classList.remove('text-white/50');
-        renderTopicsGrid();
-      } else if (viewName === 'practice') {
-        practiceSec.classList.remove('hidden');
-        practiceSec.classList.add('flex');
-        navHome.classList.add('text-champagne-400');
-        navHome.classList.remove('text-white/50');
-        renderCurrentSentence();
-      } else if (viewName === 'profile') {
-        profileSec.classList.remove('hidden');
-        navProfile.classList.add('text-champagne-400');
-        navProfile.classList.remove('text-white/50');
-        updateProfileUI();
-      }
-
-      const mainEl = document.getElementById('main-content');
-      if (mainEl) mainEl.scrollTop = 0;
-    }
-
-    function filterTopics(query) {
-      const q = (query || '').trim().toLowerCase();
-      if (!q) {
-        filteredTopics = [...TOPICS_DATA];
-      } else {
-        filteredTopics = TOPICS_DATA.filter(t =>
-          t.titleAr.toLowerCase().includes(q) ||
-          t.titleTr.toLowerCase().includes(q) ||
-          String(t.id) === q
-        );
-      }
-      renderTopicsGrid();
-    }
-
-    function renderTopicsGrid() {
+    // Topic Cards show ONLY Turkish short title (no "10 جمل" label)
+    function renderTopicsGrid(filterQuery = '') {
       const grid = document.getElementById('topics-grid');
-      const emptyState = document.getElementById('no-topics-found');
-      if (!grid) return;
+      const emptyBox = document.getElementById('no-topics-found');
+      const q = filterQuery.trim().toLowerCase();
 
-      if (filteredTopics.length === 0) {
+      const filtered = TOPICS_DATA.filter(topic =>
+        topic.titleAr.toLowerCase().includes(q) ||
+        topic.titleTr.toLowerCase().includes(q) ||
+        String(topic.id).includes(q)
+      );
+
+      if (filtered.length === 0) {
         grid.innerHTML = '';
-        if (emptyState) emptyState.classList.remove('hidden');
+        emptyBox.classList.remove('hidden');
         return;
       }
 
-      if (emptyState) emptyState.classList.add('hidden');
+      emptyBox.classList.add('hidden');
 
-      grid.innerHTML = filteredTopics.map(topic => {
-        let masteredInTopic = 0;
-        for (let i = 0; i < topic.sentences.length; i++) {
-          if (userProgress.completedSentences[`${topic.id}_${i}`]) {
-            masteredInTopic++;
-          }
-        }
-        const isCompleted = masteredInTopic === topic.sentences.length;
+      grid.innerHTML = filtered.map(topic => {
+        const masteredCount = topic.sentences.filter((_, idx) =>
+          userState.completedSentences.includes(`${topic.id}-${idx}`)
+        ).length;
+        const isCompleted = masteredCount === topic.sentences.length;
 
         return `
           <button
             type="button"
             onclick="openTopic(${topic.id})"
-            class="card-surface rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center text-center relative min-h-[126px] shadow-md cursor-pointer"
+            class="card-surface rounded-2xl p-4 flex flex-col items-center text-center relative group cursor-pointer focus:outline-none focus:ring-2 focus:ring-champagne-400/60"
           >
             ${isCompleted ? `
-              <span class="absolute top-2.5 left-2.5 text-xs bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 px-2 py-0.5 rounded-full font-bold">
-                ✓ مكتمل
-              </span>
-            ` : masteredInTopic > 0 ? `
-              <span class="absolute top-2.5 left-2.5 font-turkish text-[10px] bg-plum-900/80 text-champagne-300 px-2 py-0.5 rounded-full font-bold">
-                ${masteredInTopic}/${topic.sentences.length}
-              </span>
+              <span class="absolute top-2.5 left-2.5 text-sm" title="موضوع مكتمل">👑</span>
             ` : ''}
 
-            <span class="text-4xl sm:text-[42px] mb-2 leading-none select-none">${topic.icon}</span>
-            <div class="text-sm sm:text-[15px] font-bold text-white leading-snug">${escapeHtml(topic.titleAr)}</div>
-            <div class="font-turkish text-xs font-semibold text-champagne-400/90 mt-1">${escapeHtml(topic.titleTr)}</div>
+            <span class="absolute top-2.5 right-2.5 font-turkish text-[11px] font-bold text-white/40">
+              ${String(topic.id).padStart(2, '0')}
+            </span>
+
+           <div class="text-4xl sm:text-[42px] mb-2 leading-none select-none">${topic.icon}</div>
+
+            <div class="text-sm sm:text-[15px] font-bold text-white leading-snug line-clamp-1">
+              ${escapeHtml(topic.titleAr)}
+            </div>
+
+            <div class="font-turkish text-xs font-semibold text-champagne-400 mt-1 line-clamp-1">
+              ${escapeHtml(topic.titleTr)}
+            </div>
           </button>
         `;
       }).join('');
+    }
+
+    function filterTopics(val) {
+      renderTopicsGrid(val);
     }
 
     function openTopic(topicId) {
@@ -2111,274 +2115,291 @@
       if (!topic) return;
 
       currentTopicId = topic.id;
-      let firstUnfinished = 0;
-      for (let i = 0; i < topic.sentences.length; i++) {
-        if (!userProgress.completedSentences[`${topic.id}_${i}`]) {
-          firstUnfinished = i;
-          break;
-        }
-      }
-      currentSentenceIndex = firstUnfinished;
+      userState.lastTopicId = topic.id;
+      saveUserState();
+
+      const firstUnmastered = topic.sentences.findIndex((_, idx) =>
+        !userState.completedSentences.includes(`${topic.id}-${idx}`)
+      );
+      currentSentenceIndex = firstUnmastered >= 0 ? firstUnmastered : 0;
+
       navigateTo('practice');
     }
 
     function renderCurrentSentence() {
       const topic = TOPICS_DATA.find(t => t.id === currentTopicId) || TOPICS_DATA[0];
-      const sentence = topic.sentences[currentSentenceIndex] || topic.sentences[0];
       const total = topic.sentences.length;
+      const sentence = topic.sentences[currentSentenceIndex] || topic.sentences[0];
 
       document.getElementById('practice-topic-title').textContent = topic.titleAr;
       document.getElementById('practice-topic-tr').textContent = topic.titleTr;
-      document.getElementById('progress-text').textContent = `${currentSentenceIndex + 1}/${total}`;
-      document.getElementById('progress-bar-fill').style.width = `${((currentSentenceIndex + 1) / total) * 100}%`;
 
-      document.getElementById('sentence-index-badge').textContent = `#${currentSentenceIndex + 1}`;
+      const currentNum = currentSentenceIndex + 1;
+      document.getElementById('progress-text').textContent = `${currentNum}/${total}`;
+      document.getElementById('progress-bar-fill').style.width = `${(currentNum / total) * 100}%`;
+
+      document.getElementById('sentence-index-badge').textContent = `#${currentNum}`;
+      document.getElementById('scene-illustration-box').innerHTML = buildUniqueSentenceSceneSVG(topic, sentence, currentSentenceIndex);
       document.getElementById('turkish-sentence').textContent = sentence.tr;
       document.getElementById('arabic-sentence').textContent = sentence.ar;
 
-      const sceneBox = document.getElementById('scene-illustration-box');
-      if (sceneBox) {
-        sceneBox.innerHTML = renderSentenceSceneSVG(topic, currentSentenceIndex, sentence);
-      }
-
-      const key = `${topic.id}_${currentSentenceIndex}`;
-      const badge = document.getElementById('sentence-mastered-badge');
-      if (badge) {
-        badge.classList.toggle('hidden', !Boolean(userProgress.completedSentences[key]));
-        badge.classList.toggle('flex', Boolean(userProgress.completedSentences[key]));
-      }
-
-      const feedback = document.getElementById('speech-feedback');
-      if (feedback) {
-        feedback.classList.add('hidden');
-        feedback.textContent = '';
-      }
-
-      const overlay = document.getElementById('success-overlay');
-      if (overlay) overlay.classList.add('hidden');
-    }
-
-    // =========================================================================
-    // CROWN REWARD & PROGRESSION
-    // =========================================================================
-    function awardCrownForCurrentSentence(showCelebrationOverlay) {
-      const topic = TOPICS_DATA.find(t => t.id === currentTopicId);
-      if (!topic) return false;
-
-      const key = `${topic.id}_${currentSentenceIndex}`;
-      const isNew = !userProgress.completedSentences[key];
-
-      userProgress.crowns = (Number(userProgress.crowns) || 0) + 1;
-      userProgress.completedSentences[key] = true;
-
-      const allDone = topic.sentences.every((_, idx) => Boolean(userProgress.completedSentences[`${topic.id}_${idx}`]));
-      if (allDone && !userProgress.completedTopics.includes(topic.id)) {
-        userProgress.completedTopics.push(topic.id);
-      }
-
-      saveProgress();
-      updateCrownUI(true);
-      updateProfileUI();
-
-      if (showCelebrationOverlay) {
-        const overlay = document.getElementById('success-overlay');
-        if (overlay) overlay.classList.remove('hidden');
-      }
-
-      return isNew;
-    }
-
-    function completeAndNextSentence() {
-      stopSpeech();
-      awardCrownForCurrentSentence(false);
-
-      const topic = TOPICS_DATA.find(t => t.id === currentTopicId) || TOPICS_DATA[0];
-      if (currentSentenceIndex < topic.sentences.length - 1) {
-        currentSentenceIndex++;
-        renderCurrentSentence();
+      const isMastered = userState.completedSentences.includes(`${topic.id}-${currentSentenceIndex}`);
+      const masteredBadge = document.getElementById('sentence-mastered-badge');
+      if (isMastered) {
+        masteredBadge.classList.remove('hidden');
+        masteredBadge.classList.add('flex');
       } else {
-        showTopicCompleteModal(topic);
+        masteredBadge.classList.add('hidden');
+        masteredBadge.classList.remove('flex');
       }
+
+      const feedbackEl = document.getElementById('speech-feedback');
+      feedbackEl.classList.add('hidden');
+      feedbackEl.textContent = '';
+      document.getElementById('success-overlay').classList.add('hidden');
     }
 
-    function updateCrownUI(animateGain) {
+    function updateCrownUI(showDelta = false) {
       const countEl = document.getElementById('crown-count');
       const pillEl = document.getElementById('crown-pill');
       const toastEl = document.getElementById('crown-delta-toast');
 
-      if (countEl) countEl.textContent = String(userProgress.crowns || 0);
+      if (countEl) countEl.textContent = userState.crowns;
 
-      if (animateGain) {
-        if (pillEl) {
-          pillEl.classList.add('scale-110');
-          setTimeout(() => pillEl.classList.remove('scale-110'), 240);
-        }
-        if (toastEl) {
-          toastEl.classList.remove('hidden');
-          setTimeout(() => toastEl.classList.add('hidden'), 1100);
-        }
+      if (showDelta && pillEl && toastEl) {
+        pillEl.classList.add('scale-110', 'border-champagne-300');
+        toastEl.classList.remove('hidden');
+
+        setTimeout(() => {
+          pillEl.classList.remove('scale-110', 'border-champagne-300');
+        }, 260);
+
+        setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 1200);
       }
     }
 
     function updateProfileUI() {
-      const totalSentences = TOPICS_DATA.reduce((acc, t) => acc + t.sentences.length, 0);
-      const completedCount = Object.keys(userProgress.completedSentences || {}).length;
-      const completedTopicsCount = Array.isArray(userProgress.completedTopics) ? userProgress.completedTopics.length : 0;
+      const totalSentences = TOPICS_DATA.reduce((sum, t) => sum + t.sentences.length, 0);
+      const masteredCount = userState.completedSentences.length;
+      const completedTopicsCount = TOPICS_DATA.filter(topic =>
+        topic.sentences.every((_, idx) => userState.completedSentences.includes(`${topic.id}-${idx}`))
+      ).length;
 
       const emailEl = document.getElementById('profile-active-email');
       if (emailEl) {
-        emailEl.textContent = currentSession && currentSession.email ? currentSession.email : '';
+        emailEl.textContent = activeUserEmail || '';
       }
 
-      const crownsEl = document.getElementById('profile-crowns');
-      const sentEl = document.getElementById('profile-sentences');
-      const topicsEl = document.getElementById('profile-topics');
-      const barEl = document.getElementById('profile-progress-bar');
-      const rankEl = document.getElementById('learner-rank-badge');
+      document.getElementById('profile-crowns').textContent = userState.crowns;
+      document.getElementById('profile-sentences').textContent = `${masteredCount} / ${totalSentences}`;
+      document.getElementById('profile-topics').textContent = `${completedTopicsCount} / ${TOPICS_DATA.length}`;
 
-      if (crownsEl) crownsEl.textContent = String(userProgress.crowns || 0);
-      if (sentEl) sentEl.textContent = `${completedCount} / ${totalSentences}`;
-      if (topicsEl) topicsEl.textContent = `${completedTopicsCount} / ${TOPICS_DATA.length}`;
-      if (barEl) barEl.style.width = `${Math.min(100, Math.round((completedTopicsCount / TOPICS_DATA.length) * 100))}%`;
+      const pct = Math.min(100, Math.round((completedTopicsCount / TOPICS_DATA.length) * 100));
+      document.getElementById('profile-progress-bar').style.width = `${pct}%`;
 
-      if (rankEl) {
-        const c = userProgress.crowns || 0;
-        if (c >= 250) rankEl.textContent = 'سلطان الجمل التركية 👑';
-        else if (c >= 100) rankEl.textContent = 'متقن متقدم 🌟';
-        else if (c >= 30) rankEl.textContent = 'متعلم نشط 🔥';
-        else rankEl.textContent = 'مبتدئ طموح 🌱';
+      const rankBadge = document.getElementById('learner-rank-badge');
+      if (userState.crowns >= 150) {
+        rankBadge.textContent = 'سلطان الجمل التركية 👑';
+      } else if (userState.crowns >= 60) {
+        rankBadge.textContent = 'متحدث متألق ⭐';
+      } else if (userState.crowns >= 20) {
+        rankBadge.textContent = 'متعلم نشيط 🔥';
+      } else {
+        rankBadge.textContent = 'مبتدئ طموح 🌱';
+      }
+    }
+
+    // =========================================================================
+    // CROWN REWARD & SENTENCE PROGRESSION
+    // =========================================================================
+    let isTransitioning = false;
+
+    function awardCrownForCurrentSentence(showOverlay = false) {
+      const key = `${currentTopicId}-${currentSentenceIndex}`;
+      if (!userState.completedSentences.includes(key)) {
+        userState.completedSentences.push(key);
+      }
+      userState.crowns += 1;
+      saveUserState();
+      updateCrownUI(true);
+
+      if (showOverlay) {
+        const overlay = document.getElementById('success-overlay');
+        overlay.classList.remove('hidden');
+      }
+    }
+
+    function completeAndNextSentence() {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      stopSpeech();
+
+      const topic = TOPICS_DATA.find(t => t.id === currentTopicId) || TOPICS_DATA[0];
+      awardCrownForCurrentSentence(false);
+
+      if (currentSentenceIndex < topic.sentences.length - 1) {
+        currentSentenceIndex++;
+        renderCurrentSentence();
+        isTransitioning = false;
+      } else {
+        isTransitioning = false;
+        showTopicCompleteModal(topic);
       }
     }
 
     function showTopicCompleteModal(topic) {
-      const modal = document.getElementById('topic-complete-modal');
-      if (!modal) return;
+      const masteredInTopic = topic.sentences.filter((_, idx) =>
+        userState.completedSentences.includes(`${topic.id}-${idx}`)
+      ).length;
+
       document.getElementById('modal-topic-name').textContent = `أنهيت جمل موضوع: ${topic.titleAr}`;
-      document.getElementById('modal-crowns').textContent = `👑 ${userProgress.crowns || 0}`;
-      document.getElementById('modal-topic-score').textContent = `${topic.sentences.length} / ${topic.sentences.length}`;
-      modal.classList.remove('hidden');
+      document.getElementById('modal-crowns').textContent = `👑 ${userState.crowns}`;
+      document.getElementById('modal-topic-score').textContent = `${masteredInTopic} / ${topic.sentences.length}`;
+      document.getElementById('topic-complete-modal').classList.remove('hidden');
     }
 
     function closeModalAndGoHome() {
-      const modal = document.getElementById('topic-complete-modal');
-      if (modal) modal.classList.add('hidden');
+      document.getElementById('topic-complete-modal').classList.add('hidden');
       navigateTo('home');
     }
 
     function restartCurrentTopic() {
-      const modal = document.getElementById('topic-complete-modal');
-      if (modal) modal.classList.add('hidden');
+      document.getElementById('topic-complete-modal').classList.add('hidden');
       currentSentenceIndex = 0;
       renderCurrentSentence();
     }
 
-    function toggleResetConfirm(show) {
-      const box = document.getElementById('reset-confirm-box');
-      if (box) box.classList.toggle('hidden', !show);
-    }
-
-    function resetAllProgress() {
-      userProgress = { crowns: 0, completedSentences: {}, completedTopics: [] };
-      saveProgress();
-      updateCrownUI();
-      updateProfileUI();
-      renderTopicsGrid();
-      toggleResetConfirm(false);
-    }
-
     // =========================================================================
-    // TURKISH SPEECH SYNTHESIS (NORMAL & DISTINCT SLOW MODE)
+    // TURKISH SPEECH SYNTHESIS (NORMAL + TRUE SLOW WORD-BY-WORD MODE)
     // =========================================================================
-    let isSpeaking = false;
-    let slowSpeechTimer = null;
+    let activeSlowTimers = [];
+    let isSlowSpeaking = false;
+
+    function clearSlowTimers() {
+      activeSlowTimers.forEach(id => clearTimeout(id));
+      activeSlowTimers = [];
+      isSlowSpeaking = false;
+    }
 
     function stopSpeech() {
-      isSpeaking = false;
-      if (slowSpeechTimer) {
-        clearTimeout(slowSpeechTimer);
-        slowSpeechTimer = null;
-      }
+      clearSlowTimers();
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
         }
       } catch (_) {}
+      setSpeakingVisualState(false, 'normal');
+    }
 
+    function setSpeakingVisualState(active, mode) {
       const btnListen = document.getElementById('btn-listen');
       const btnSlow = document.getElementById('btn-listen-slow');
       if (btnListen) btnListen.classList.remove('speaking-pulse');
       if (btnSlow) btnSlow.classList.remove('speaking-pulse');
+
+      if (active) {
+        if (mode === 'slow' && btnSlow) {
+          btnSlow.classList.add('speaking-pulse');
+        } else if (btnListen) {
+          btnListen.classList.add('speaking-pulse');
+        }
+      }
     }
 
-    function speakSingleUtterance(text, rate, onEndCallback) {
+    function pickTurkishVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return (
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('tr')) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().includes('turkish')) ||
+        null
+      );
+    }
+
+    function speakTurkishSegment(text, rate, onDone) {
       if (!('speechSynthesis' in window)) {
-        if (onEndCallback) onEndCallback();
+        if (onDone) onDone();
         return;
       }
+
       try {
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'tr-TR';
-        utter.rate = rate;
-        utter.pitch = 1.0;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'tr-TR';
+        utterance.rate = rate;
+        utterance.pitch = 1.0;
 
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const trVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
-        if (trVoice) utter.voice = trVoice;
+        const trVoice = pickTurkishVoice();
+        if (trVoice) utterance.voice = trVoice;
 
-        utter.onend = () => {
-          if (onEndCallback) onEndCallback();
+        utterance.onend = () => {
+          if (onDone) onDone();
         };
-        utter.onerror = () => {
-          if (onEndCallback) onEndCallback();
+        utterance.onerror = () => {
+          if (onDone) onDone();
         };
 
-        window.speechSynthesis.speak(utter);
+        window.speechSynthesis.speak(utterance);
       } catch (_) {
-        if (onEndCallback) onEndCallback();
+        if (onDone) onDone();
       }
     }
 
-    function speakCurrentSentence(mode) {
+    function speakCurrentSentence(mode = 'normal') {
       const topic = TOPICS_DATA.find(t => t.id === currentTopicId) || TOPICS_DATA[0];
       const sentence = topic.sentences[currentSentenceIndex] || topic.sentences[0];
-      const text = sentence.tr;
-      const isSlow = mode === 'slow';
+      const text = sentence ? sentence.tr : '';
+      if (!text) return;
 
       stopSpeech();
-      isSpeaking = true;
 
-      const activeBtn = isSlow ? document.getElementById('btn-listen-slow') : document.getElementById('btn-listen');
-      if (activeBtn) activeBtn.classList.add('speaking-pulse');
-
-      if (!isSlow) {
-        speakSingleUtterance(text, 1.0, () => stopSpeech());
-        return;
-      }
-
-      const words = text.split(/\s+/).filter(Boolean);
-      if (words.length <= 1) {
-        speakSingleUtterance(text, 0.55, () => stopSpeech());
-        return;
-      }
-
-      let idx = 0;
-      const speakNextWord = () => {
-        if (!isSpeaking || idx >= words.length) {
-          stopSpeech();
+      if (mode === 'slow') {
+        // True slow mode: speak word by word with noticeable pauses and low rate
+        const words = text.split(/\s+/).filter(Boolean);
+        if (words.length <= 1) {
+          setSpeakingVisualState(true, 'slow');
+          speakTurkishSegment(text, 0.42, () => setSpeakingVisualState(false, 'slow'));
           return;
         }
-        const word = words[idx++];
-        speakSingleUtterance(word, 0.58, () => {
-          if (!isSpeaking) return;
-          slowSpeechTimer = setTimeout(speakNextWord, 220);
-        });
-      };
 
-      speakNextWord();
+        isSlowSpeaking = true;
+        setSpeakingVisualState(true, 'slow');
+
+        let idx = 0;
+        const speakNextWord = () => {
+          if (!isSlowSpeaking || idx >= words.length) {
+            isSlowSpeaking = false;
+            setSpeakingVisualState(false, 'slow');
+            return;
+          }
+          const word = words[idx];
+          idx++;
+          speakTurkishSegment(word, 0.45, () => {
+            if (!isSlowSpeaking) return;
+            const pauseTimer = setTimeout(speakNextWord, 360);
+            activeSlowTimers.push(pauseTimer);
+          });
+        };
+
+        speakNextWord();
+        return;
+      }
+
+      setSpeakingVisualState(true, 'normal');
+      speakTurkishSegment(text, 0.96, () => {
+        setSpeakingVisualState(false, 'normal');
+      });
+    }
+
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = () => {
+        pickTurkishVoice();
+      };
     }
 
     // =========================================================================
-    // PRONUNCIATION PRACTICE (SPEECH RECOGNITION)
+    // STRICT PRONUNCIATION PRACTICE ("انطق الآن")
     // =========================================================================
     function normalizeTurkish(str) {
       return String(str || '')
@@ -2393,6 +2414,137 @@
         .replace(/\s+/g, ' ')
         .trim();
     }
+
+    function levenshteinDistance(a, b) {
+      const s1 = String(a || '');
+      const s2 = String(b || '');
+      const len1 = s1.length;
+      const len2 = s2.length;
+      if (len1 === 0) return len2;
+      if (len2 === 0) return len1;
+
+      const dp = Array.from({ length: len1 + 1 }, () => new Array(len2 + 1).fill(0));
+      for (let i = 0; i <= len1; i++) dp[i][0] = i;
+      for (let j = 0; j <= len2; j++) dp[0][j] = j;
+
+      for (let i = 1; i <= len1; i++) {
+        for (let j = 1; j <= len2; j++) {
+          const cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[len1][len2];
+    }
+
+    function wordSimilarityScore(targetWord, spokenWord) {
+      if (!targetWord || !spokenWord) return 0;
+      if (targetWord === spokenWord) return 1;
+      const maxLen = Math.max(targetWord.length, spokenWord.length);
+      if (maxLen === 0) return 0;
+      if (Math.min(targetWord.length, spokenWord.length) <= 2 && targetWord !== spokenWord) {
+        return 0;
+      }
+      const dist = levenshteinDistance(targetWord, spokenWord);
+      return Math.max(0, 1 - dist / maxLen);
+    }
+
+    function evaluatePronunciationAttempt(targetSentenceText, transcriptsList) {
+      const targetNorm = normalizeTurkish(targetSentenceText);
+      const targetWords = targetNorm.split(' ').filter(Boolean);
+      const totalTargetWords = targetWords.length;
+
+      let bestResult = {
+        isPass: false,
+        bestSpoken: '',
+        matchedWordsCount: 0,
+        totalTargetWords,
+        wordCoverage: 0,
+        similarity: 0,
+        reason: 'لم يتم التقاط جملة واضحة.'
+      };
+
+      const validTranscripts = (transcriptsList || [])
+        .map(t => ({ raw: String(t || '').trim(), norm: normalizeTurkish(t) }))
+        .filter(item => item.norm.length > 0);
+
+      if (validTranscripts.length === 0) {
+        return {
+          ...bestResult,
+          reason: 'لم يتم سماع صوت واضح. حاول نطق الجملة كاملة بوضوح.'
+        };
+      }
+
+      for (const item of validTranscripts) {
+        const spokenWords = item.norm.split(' ').filter(Boolean);
+
+        let matchedCount = 0;
+        let wordScoreSum = 0;
+
+        for (const tWord of targetWords) {
+          let bestWordSim = 0;
+          for (const sWord of spokenWords) {
+            const sim = wordSimilarityScore(tWord, sWord);
+            if (sim > bestWordSim) bestWordSim = sim;
+          }
+          if (bestWordSim >= 0.75) {
+            matchedCount++;
+          }
+          wordScoreSum += bestWordSim;
+        }
+
+        const wordCoverage = totalTargetWords > 0 ? matchedCount / totalTargetWords : 0;
+        const avgWordSim = totalTargetWords > 0 ? wordScoreSum / totalTargetWords : 0;
+        const phraseMaxLen = Math.max(targetNorm.length, item.norm.length);
+        const charSimilarity = phraseMaxLen > 0
+          ? Math.max(0, 1 - levenshteinDistance(targetNorm, item.norm) / phraseMaxLen)
+          : 0;
+
+        const combinedSimilarity = (wordCoverage * 0.55) + (avgWordSim * 0.25) + (charSimilarity * 0.20);
+
+        // Strictly reject single-word utterances on sentences with 2+ words
+        const minRequiredWords = totalTargetWords <= 1 ? 1 : Math.max(2, Math.ceil(totalTargetWords * 0.72));
+        const hasEnoughSpokenWords = totalTargetWords <= 1
+          ? spokenWords.length >= 1
+          : spokenWords.length >= 2;
+
+        const passed =
+          hasEnoughSpokenWords &&
+          matchedCount >= minRequiredWords &&
+          wordCoverage >= 0.72 &&
+          combinedSimilarity >= 0.75;
+
+        if (combinedSimilarity > bestResult.similarity || (passed && !bestResult.isPass)) {
+          let failReason = 'النطق غير مطابق للجملة المطلوبة بعد، أعد المحاولة بنطق الجملة كاملة.';
+          if (!hasEnoughSpokenWords && totalTargetWords > 1) {
+            failReason = `تم سماع كلمة واحدة فقط ("${item.raw}")؛ يرجى نطق الجملة كاملة (${totalTargetWords} كلمات).`;
+          } else if (matchedCount < minRequiredWords) {
+            failReason = `تمت مطابقة ${matchedCount} من أصل ${totalTargetWords} كلمات فقط. حاول نطق باقي الكلمات بوضوح.`;
+          } else if (combinedSimilarity < 0.75) {
+            failReason = `نسبة التطابق (${Math.round(combinedSimilarity * 100)}%) أقل من الحد المطلوب (75%). أعد المحاولة.`;
+          }
+
+          bestResult = {
+            isPass: passed,
+            bestSpoken: item.raw,
+            matchedWordsCount: matchedCount,
+            totalTargetWords,
+            wordCoverage,
+            similarity: combinedSimilarity,
+            reason: failReason
+          };
+        }
+
+        if (passed) break;
+      }
+
+      return bestResult;
+    }
+
+    let activeRecognitionInstance = null;
 
     function startPronunciationCheck() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2413,42 +2565,56 @@
       }
 
       stopSpeech();
+      if (activeRecognitionInstance) {
+        try { activeRecognitionInstance.abort(); } catch (_) {}
+        activeRecognitionInstance = null;
+      }
 
       try {
         const recognition = new SpeechRecognition();
+        activeRecognitionInstance = recognition;
         recognition.lang = 'tr-TR';
         recognition.interimResults = false;
+        recognition.continuous = false;
         recognition.maxAlternatives = 3;
+
+        let handledResult = false;
 
         if (btnSpeak) btnSpeak.classList.add('listening-pulse');
         if (micLabel) micLabel.textContent = 'جاري الاستماع...';
         if (feedbackEl) {
           feedbackEl.className = 'mt-4 w-full rounded-xl py-2 px-3 text-xs font-semibold bg-plum-900/90 border border-champagne-400/40 text-champagne-300';
-          feedbackEl.textContent = 'تحدث الآن باللغة التركية...';
+          feedbackEl.textContent = `انطق الجملة كاملة بالتركية: "${targetSentence.tr}"`;
           feedbackEl.classList.remove('hidden');
         }
 
         recognition.onresult = (event) => {
+          if (handledResult) return;
+          handledResult = true;
+
           const transcripts = [];
           for (let i = 0; i < event.results.length; i++) {
-            for (let j = 0; j < event.results[i].length; j++) {
-              transcripts.push(event.results[i][j].transcript);
+            const resItem = event.results[i];
+            if (!resItem || !resItem.isFinal) continue;
+            for (let j = 0; j < resItem.length; j++) {
+              if (resItem[j] && resItem[j].transcript) {
+                transcripts.push(resItem[j].transcript);
+              }
             }
           }
 
-          const targetNorm = normalizeTurkish(targetSentence.tr);
-          const targetWords = targetNorm.split(' ').filter(Boolean);
+          if (transcripts.length === 0 && event.results.length > 0) {
+            const lastItem = event.results[event.results.length - 1];
+            for (let j = 0; j < lastItem.length; j++) {
+              if (lastItem[j] && lastItem[j].transcript) {
+                transcripts.push(lastItem[j].transcript);
+              }
+            }
+          }
 
-          const isMatch = transcripts.some(raw => {
-            const spokenNorm = normalizeTurkish(raw);
-            if (!spokenNorm) return false;
-            if (spokenNorm.includes(targetNorm) || targetNorm.includes(spokenNorm)) return true;
-            const spokenWords = spokenNorm.split(' ');
-            const matchedCount = targetWords.filter(w => spokenWords.includes(w)).length;
-            return targetWords.length > 0 && (matchedCount / targetWords.length) >= 0.5;
-          });
+          const evalResult = evaluatePronunciationAttempt(targetSentence.tr, transcripts);
 
-          if (isMatch) {
+          if (evalResult.isPass) {
             awardCrownForCurrentSentence(true);
             setTimeout(() => {
               const overlay = document.getElementById('success-overlay');
@@ -2461,8 +2627,12 @@
               }
             }, 1250);
           } else if (feedbackEl) {
-            feedbackEl.className = 'mt-4 w-full rounded-xl py-2.5 px-3 text-xs font-semibold bg-amber-950/80 border border-amber-400/40 text-amber-200';
-            feedbackEl.textContent = `سمعنا: "${transcripts[0] || ''}" — حاول مرة أخرى أو استمع للجملة.`;
+            const pct = Math.round(evalResult.similarity * 100);
+            feedbackEl.className = 'mt-4 w-full rounded-xl py-2.5 px-3 text-xs font-semibold bg-amber-950/85 border border-amber-400/50 text-amber-200 leading-relaxed text-right';
+            feedbackEl.innerHTML = `
+              <div><strong>لم يتم قبول المحاولة (${pct}% تطابق):</strong> ${escapeHtml(evalResult.reason)}</div>
+              <div class="mt-1 text-[11px] text-white/75" dir="ltr">Heard: "${escapeHtml(evalResult.bestSpoken || '...')}" | Target: "${escapeHtml(targetSentence.tr)}"</div>
+            `;
             feedbackEl.classList.remove('hidden');
           }
         };
@@ -2470,21 +2640,42 @@
         recognition.onerror = () => {
           if (feedbackEl) {
             feedbackEl.className = 'mt-4 w-full rounded-xl py-2.5 px-3 text-xs font-semibold bg-red-950/80 border border-red-400/40 text-red-200';
-            feedbackEl.textContent = 'لم يتم التقاط الصوت بوضوح. تأكد من صلاحية الميكروفون وحاول مجدداً.';
+            feedbackEl.textContent = 'لم يتم التقاط الصوت بوضوح. تأكد من صلاحية الميكروفون وحاول نطق الجملة كاملة مجدداً.';
             feedbackEl.classList.remove('hidden');
           }
         };
 
         recognition.onend = () => {
+          activeRecognitionInstance = null;
           if (btnSpeak) btnSpeak.classList.remove('listening-pulse');
-          if (micLabel) micLabel.textContent = 'انطق الجملة';
+          if (micLabel) micLabel.textContent = 'انطق الآن';
         };
 
         recognition.start();
       } catch (_) {
+        activeRecognitionInstance = null;
         if (btnSpeak) btnSpeak.classList.remove('listening-pulse');
-        if (micLabel) micLabel.textContent = 'انطق الجملة';
+        if (micLabel) micLabel.textContent = 'انطق الآن';
       }
+    }
+
+    // =========================================================================
+    // RESET PROGRESS CONTROLS
+    // =========================================================================
+    function toggleResetConfirm(show) {
+      document.getElementById('reset-confirm-box').classList.toggle('hidden', !show);
+    }
+
+    function resetAllProgress() {
+      userState = {
+        crowns: 0,
+        completedSentences: [],
+        lastTopicId: 1
+      };
+      saveUserState();
+      updateCrownUI();
+      updateProfileUI();
+      toggleResetConfirm(false);
     }
 
     // =========================================================================
