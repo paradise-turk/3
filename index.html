@@ -2138,7 +2138,12 @@
       document.getElementById('progress-text').textContent = `${currentNum}/${total}`;
       document.getElementById('progress-bar-fill').style.width = `${(currentNum / total) * 100}%`;
 
-      document.getElementById('sentence-index-badge').textContent = `#${currentNum}`;
+     const sceneBox = document.getElementById('scene-illustration-box');
+if (sentence.img) {
+  sceneBox.innerHTML = `<img src="${sentence.img}" alt="" style="width:100%; height:100%; object-fit:cover; border-radius:16px;">`;
+} else {
+  sceneBox.innerHTML = buildUniqueSentenceSceneSVG(topic, sentence, currentSentenceIndex);
+}
       document.getElementById('scene-illustration-box').innerHTML = buildUniqueSentenceSceneSVG(topic, sentence, currentSentenceIndex);
       document.getElementById('turkish-sentence').textContent = sentence.tr;
       document.getElementById('arabic-sentence').textContent = sentence.ar;
