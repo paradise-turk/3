@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>قاموس كنز الجمل - بارادايس ترك</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo for Arabic & Inter for Turkish -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            plum: {
+              950: '#24142b',
+              900: '#2d1b36',
+              800: '#36213e',
+              700: '#432a4d',
+              600: '#4e3259',
+              500: '#5c3c69',
+            },
+            champagne: {
+              300: '#ebd2ae',
+              400: '#e2c091',
+              500: '#d8b482',
+              600: '#c49d68',
+            }
+          },
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            turkish: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #24142b;
+      color: #ffffff;
+      font-family: 'Cairo', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #2d1b36;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #5c3c69;
+      border-radius: 10px;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(226, 192, 145, 0.65); }
+      70% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(226, 192, 145, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(226, 192, 145, 0); }
+    }
+
+    @keyframes micPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.08); box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .speaking-pulse {
+      animation: pulseRing 1.2s infinite;
+    }
+
+    .listening-pulse {
+      animation: micPulse 1.1s infinite;
+    }
+
+    .card-surface {
+      background-color: #432a4d;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card-surface:active {
+      transform: scale(0.97);
+    }
+
+    .card-surface:hover {
+      background-color: #4c3158;
+      border-color: rgba(226, 192, 145, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-plum-950 selection:bg-champagne-400 selection:text-plum-900">
+
+  <!-- Mobile-First App Shell -->
+  <div id="app-shell" class="w-full max-w-md min-h-screen bg-plum-800 flex flex-col relative shadow-2xl border-x border-white/5">
+
+    <!-- Exclusive Login Gate Modal -->
+    <div id="login-gate-modal" class="fixed inset-0 z-50 bg-plum-950/95 backdrop-blur-md flex items-center justify-center p-5">
+      <div class="w-full max-w-sm bg-plum-700 border border-champagne-400/40 rounded-3xl p-6 shadow-2xl animate-pop-in">
+        <div class="text-center mb-5">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-plum-900/90 border border-champagne-400/40 flex items-center justify-center text-3xl shadow-lg mb-3">
+            👑
+          </div>
+          <h2 class="text-2xl font-extrabold text-white">بارادايس ترك</h2>
+          <p class="text-sm font-bold text-champagne-300 mt-1">قاموس كنز الجمل</p>
+          <p class="text-xs text-white/75 mt-2 leading-relaxed">
+            دخول حصري للمشتركين — أدخل بريدك الإلكتروني المسجل لفتح التطبيق
+          </p>
+        </div>
+
+        <form id="login-form" onsubmit="handleExclusiveLogin(event)" class="space-y-3.5">
+          <div>
+            <label for="login-email-input" class="block text-xs font-bold text-champagne-300 mb-1.5">
+              البريد الإلكتروني
+            </label>
+            <input
+              type="email"
+              id="login-email-input"
+              required
+              dir="ltr"
+              placeholder="name@example.com"
+              class="w-full bg-plum-950/90 text-white placeholder-white/35 text-sm rounded-2xl py-3 px-4 border border-white/15 focus:outline-none focus:border-champagne-400 transition text-left"
+            />
+          </div>
+
+          <div id="login-error-box" class="hidden bg-red-950/85 border border-red-400/50 text-red-200 text-xs font-semibold rounded-xl p-3 leading-relaxed"></div>
+
+          <button
+            type="submit"
+            id="btn-login-submit"
+            class="w-full py-3.5 rounded-2xl bg-champagne-400 hover:bg-champagne-300 active:bg-champagne-500 text-plum-950 font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2"
+          >
+            <span id="login-btn-text">دخول إلى القاموس</span>
+            <i id="login-btn-spinner" class="fa-solid fa-circle-notch fa-spin hidden"></i>
+          </button>
+        </form>
+
+        <p class="text-[11px] text-white/50 text-center mt-4 leading-relaxed">
+         ملاحظة: يفتح حساب الاشتراك على جهاز واحد فقط.
+        </p>
+      </div>
+    </div>
+
+    <!-- Top Brand Header (Sticky) -->
+    <header class="sticky top-0 z-30 bg-plum-800/95 backdrop-blur-md px-4 pt-3 pb-3 border-b border-white/10 flex items-center justify-between gap-2">
+      <!-- Right Side (in RTL): Brand Identity Only -->
+      <div class="flex flex-col items-start select-none cursor-pointer min-w-0" onclick="navigateTo('home')">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-crown text-champagne-400 text-lg sm:text-xl shrink-0"></i>
+          <span class="font-arabic font-extrabold text-xl sm:text-2xl text-white leading-tight truncate">
+            بارادايس ترك
+          </span>
+        </div>
+        <span class="font-arabic font-extrabold text-sm sm:text-base text-champagne-300 leading-snug pr-7 truncate">
+          قاموس كنز الجمل
+        </span>
+      </div>
+
+      <!-- Left Side (in RTL): Crown Counter + Logout Button -->
+      <div class="flex items-center gap-1.5 shrink-0 relative">
+        <span id="crown-delta-toast" class="hidden font-turkish font-extrabold text-xs text-emerald-300 bg-emerald-950/90 border border-emerald-400/50 px-2 py-0.5 rounded-full animate-pop-in">
+          +1 👑
+        </span>
+
+        <div id="crown-pill" class="flex items-center gap-1.5 bg-plum-900/90 border border-champagne-400/35 px-3 py-1.5 rounded-full shadow-inner transition-transform duration-200">
+          <span class="text-sm sm:text-base leading-none">👑</span>
+          <span id="crown-count" class="font-turkish font-bold text-champagne-400 text-sm sm:text-base">0</span>
+        </div>
+
+        <button
+          id="btn-header-logout"
+          type="button"
+          onclick="logoutExclusiveSession()"
+          title="تسجيل الخروج"
+          aria-label="تسجيل الخروج"
+          class="hidden items-center gap-1 bg-plum-900/90 hover:bg-red-950/80 text-white/80 hover:text-red-200 border border-white/15 hover:border-red-400/40 px-2.5 py-1.5 rounded-full text-xs font-bold transition active:scale-95"
+        >
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span class="hidden sm:inline">خروج</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content Area -->
+    <main id="main-content" class="flex-1 px-4 pt-5 pb-28 overflow-y-auto">
+
+      <!-- ==================== SCREEN A: HOME (TOPICS GRID) ==================== -->
+      <section id="screen-home" class="block">
+        <div class="text-center mb-5">
+          <h1 class="text-2xl sm:text-[26px] font-extrabold text-white tracking-tight">
+            اختر موضوعاً
+          </h1>
+          <p class="text-champagne-400 text-xs sm:text-sm font-medium mt-1">
+            ابدأ رحلة التعلم واحصد التيجان (50 موضوعاً – 500 جملة)
+          </p>
+        </div>
+
+        <!-- Quick Search Filter -->
+        <div class="relative mb-5">
+          <input
+            type="text"
+            id="topic-search"
+            placeholder="ابحث عن موضوع (مثال: المطعم، المطار، البنك...)"
+            class="w-full bg-plum-900/80 text-white placeholder-white/40 text-sm rounded-2xl py-3 pr-10 pl-4 border border-white/10 focus:outline-none focus:border-champagne-400/60 transition"
+            oninput="filterTopics(this.value)"
+          />
+          <i class="fa-solid fa-magnifying-glass text-white/40 text-sm absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+        </div>
+
+        <!-- 2-Column Topics Grid -->
+        <div id="topics-grid" class="grid grid-cols-2 gap-3.5"></div>
+
+        <!-- Empty Search State -->
+        <div id="no-topics-found" class="hidden text-center py-12 text-white/60">
+          <div class="text-4xl mb-2">🔍</div>
+          <p class="text-sm">لم يتم العثور على موضوع مطابق لبحثك</p>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN B: PRACTICE / FLASHCARD VIEW ==================== -->
+      <section id="screen-practice" class="hidden flex-col h-full">
+        <!-- Sub-header: Back arrow + Topic Title -->
+        <div class="flex items-center justify-between mb-3">
+          <button
+            type="button"
+            onclick="navigateTo('home')"
+            class="flex items-center gap-2 text-champagne-400 hover:text-champagne-300 font-bold text-sm py-1.5 px-2.5 rounded-xl bg-plum-900/60 border border-white/10 transition active:scale-95"
+          >
+            <i class="fa-solid fa-arrow-right"></i>
+            <span>المواضيع</span>
+          </button>
+
+          <div class="text-left flex-1 mr-3 truncate">
+            <h2 id="practice-topic-title" class="text-base sm:text-lg font-bold text-white truncate">
+              في المطعم
+            </h2>
+            <p id="practice-topic-tr" class="font-turkish text-xs text-champagne-400/90 truncate">
+              Restoranda
+            </p>
+          </div>
+        </div>
+
+        <!-- Progress Bar Row -->
+        <div class="flex items-center gap-3 mb-5">
+          <span id="progress-text" class="font-turkish text-xs font-bold text-champagne-400 min-w-[38px]">
+            1/10
+          </span>
+          <div class="flex-1 h-2.5 bg-plum-950 rounded-full overflow-hidden border border-white/5">
+            <div
+              id="progress-bar-fill"
+              class="h-full bg-gradient-to-l from-champagne-400 to-champagne-500 rounded-full transition-all duration-300"
+              style="width: 10%;"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Central Flashcard Container -->
+        <div class="relative flex-1 flex flex-col items-center justify-center my-1">
+          <div
+            id="flashcard"
+            class="w-full bg-plum-700 border border-white/15 rounded-3xl p-6 sm:p-7 shadow-xl flex flex-col items-center text-center relative overflow-hidden transition-all duration-300"
+          >
+            <div id="sentence-mastered-badge" class="hidden absolute top-3.5 left-3.5 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full items-center gap-1">
+              <span>👑</span>
+              <span>مُتقنة</span>
+            </div>
+
+            <div id="sentence-index-badge" class="absolute top-3.5 right-3.5 bg-plum-900/70 text-white/60 font-turkish text-xs font-semibold px-2.5 py-0.5 rounded-full">
+              #1
+            </div>
+
+            <!-- Custom Illustrated Scene SVG Box -->
+            <div
+              id="scene-illustration-box"
+              onclick="speakCurrentSentence('normal')"
+              class="w-44 h-32 sm:w-52 sm:h-36 rounded-2xl bg-gradient-to-b from-plum-800 to-plum-900 border border-champagne-400/25 flex items-center justify-center shadow-inner mb-5 mt-3 cursor-pointer hover:scale-[1.03] transition-transform overflow-hidden p-1.5"
+              title="اضغط للاستماع"
+            ></div>
+
+            <!-- Turkish Sentence -->
+            <p
+              id="turkish-sentence"
+              dir="ltr"
+              onclick="speakCurrentSentence('normal')"
+              class="font-turkish font-bold text-xl sm:text-2xl text-champagne-300 leading-snug mb-3 cursor-pointer hover:text-white transition-colors select-text"
+            >
+              Menüyü alabilir miyim?
+            </p>
+
+            <!-- Arabic Translation -->
+            <p
+              id="arabic-sentence"
+              class="text-base sm:text-lg font-semibold text-white/95 leading-relaxed"
+            >
+              هل يمكنني الحصول على قائمة الطعام؟
+            </p>
+
+            <!-- Speech Recognition Live Feedback Banner -->
+            <div id="speech-feedback" class="hidden mt-4 w-full rounded-xl py-2 px-3 text-xs font-semibold transition-all"></div>
+          </div>
+
+          <!-- Success Green Overlay Card -->
+          <div
+            id="success-overlay"
+            class="hidden absolute inset-0 bg-emerald-600 rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-2xl border-2 border-emerald-300/60 z-20 animate-pop-in"
+          >
+            <div class="text-6xl sm:text-7xl mb-3 drop-shadow-md">👑</div>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-wide">
+              رائع! +1 تاج
+            </h3>
+            <p class="text-emerald-100 text-xs sm:text-sm mt-1.5 font-medium">
+              نطق ممتاز! أحسنت
+            </p>
+          </div>
+        </div>
+
+        <!-- Circular Audio & Mic Controls Row -->
+        <div class="flex items-center justify-center gap-6 my-5">
+          <!-- Normal Listen Button -->
+          <div class="flex flex-col items-center gap-1.5">
+            <button
+              id="btn-listen"
+              type="button"
+              onclick="speakCurrentSentence('normal')"
+              aria-label="استماع للجملة"
+              class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-plum-700 hover:bg-plum-600 border-2 border-champagne-400/50 text-champagne-400 flex items-center justify-center text-xl shadow-lg transition active:scale-90"
+            >
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+            <span class="text-[11px] font-semibold text-white/75">استماع</span>
+          </div>
+
+          <!-- Slow Listen Button -->
+          <div class="flex flex-col items-center gap-1.5">
+            <button
+              id="btn-listen-slow"
+              type="button"
+              onclick="speakCurrentSentence('slow')"
+              aria-label="استماع بطيء"
+              class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-plum-900/90 hover:bg-plum-700 border border-white/15 text-white/80 flex items-center justify-center text-sm shadow-md transition active:scale-90"
+              title="نطق بطيء"
+            >
+              <span class="font-turkish font-bold text-xs">0.7x</span>
+            </button>
+            <span class="text-[11px] font-medium text-white/55">بطيء</span>
+          </div>
+
+          <!-- Pronunciation Practice Button -->
+          <div class="flex flex-col items-center gap-1.5">
+            <button
+              id="btn-speak"
+              type="button"
+              onclick="startPronunciationCheck()"
+              aria-label="انطق الجملة"
+              class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-plum-700 hover:bg-plum-600 border-2 border-emerald-400/50 text-emerald-400 flex items-center justify-center text-xl shadow-lg transition active:scale-90"
+            >
+              <i id="mic-icon" class="fa-solid fa-microphone"></i>
+            </button>
+            <span id="mic-label" class="text-[11px] font-semibold text-white/75">انطق الجملة</span>
+          </div>
+        </div>
+
+        <!-- Bottom Primary CTA Button -->
+        <button
+          id="btn-next"
+          type="button"
+          onclick="completeAndNextSentence()"
+          class="w-full py-3.5 sm:py-4 rounded-2xl bg-champagne-400 hover:bg-champagne-300 active:bg-champagne-500 text-plum-950 font-extrabold text-base sm:text-lg shadow-lg transition-all active:scale-[0.98]"
+        >
+          التالي (+1 تاج)
+        </button>
+      </section>
+
+      <!-- ==================== SCREEN C: PROFILE (بروفايلي) ==================== -->
+      <section id="screen-profile" class="hidden">
+        <div class="text-center mb-6">
+          <div class="w-20 h-20 mx-auto rounded-full bg-plum-700 border-2 border-champagne-400 flex items-center justify-center text-4xl shadow-lg mb-3">
+            🎓
+          </div>
+          <h2 class="text-xl font-extrabold text-white">ملفي الشخصي</h2>
+          <p id="profile-active-email" dir="ltr" class="font-turkish text-xs text-champagne-300/90 mt-1 break-all"></p>
+          <span id="learner-rank-badge" class="inline-block mt-1.5 px-3.5 py-1 rounded-full bg-champagne-400/20 border border-champagne-400/40 text-champagne-300 text-xs font-bold">
+            مبتدئ طموح
+          </span>
+        </div>
+
+        <!-- Stats Cards Grid -->
+        <div class="grid grid-cols-2 gap-3.5 mb-5">
+          <div class="card-surface rounded-2xl p-4 text-center">
+            <div class="text-3xl mb-1">👑</div>
+            <div id="profile-crowns" class="font-turkish text-2xl font-extrabold text-champagne-400">0</div>
+            <div class="text-xs text-white/70 mt-0.5">مجموع التيجان</div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-4 text-center">
+            <div class="text-3xl mb-1">💬</div>
+            <div id="profile-sentences" class="font-turkish text-2xl font-extrabold text-emerald-400">0 / 500</div>
+            <div class="text-xs text-white/70 mt-0.5">الجمل المتقنة</div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-4 text-center col-span-2">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-white/80">تقدم المواضيع المكتملة</span>
+              <span id="profile-topics" class="font-turkish text-xs font-bold text-champagne-400">0 / 50</span>
+            </div>
+            <div class="w-full h-3 bg-plum-950 rounded-full overflow-hidden">
+              <div id="profile-progress-bar" class="h-full bg-gradient-to-l from-champagne-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tips Card -->
+        <div class="bg-plum-900/70 border border-white/10 rounded-2xl p-4 mb-6">
+          <h3 class="text-sm font-bold text-champagne-400 mb-1.5 flex items-center gap-2">
+            <i class="fa-solid fa-lightbulb"></i>
+            <span>كيف تحصد التيجان؟</span>
+          </h3>
+          <p class="text-xs text-white/75 leading-relaxed">
+            استمع إلى نطق الجملة التركية جيداً عبر زر الاستماع، ثم اضغط على زر الميكروفون <strong>"انطق الجملة"</strong> أو اضغط <strong>"التالي (+1 تاج)"</strong> عند إتمام الجملة لتحصد التيجان وتتقدم في المواضيع.
+          </p>
+        </div>
+
+        <!-- Exclusive Admin Monitor Section (Only visible for paradise.aaie@gmail.com) -->
+        <div id="admin-subscribers-section" class="hidden bg-plum-900/85 border border-champagne-400/35 rounded-2xl p-4 mb-6 shadow-lg">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-champagne-300 flex items-center gap-2">
+                <i class="fa-solid fa-users-gear text-champagne-400"></i>
+                <span>متابعة تقدم المشتركات</span>
+              </h3>
+              <p class="text-[11px] text-white/60 mt-0.5">نافذة حصرية لحساب الإدارة — تُحدَّث عند الطلب</p>
+            </div>
+            <button
+              id="btn-refresh-subscribers"
+              type="button"
+              onclick="loadSubscribersProgress(true)"
+              class="px-3 py-1.5 rounded-xl bg-champagne-400 hover:bg-champagne-300 text-plum-950 font-bold text-xs flex items-center gap-1.5 transition active:scale-95"
+            >
+              <i id="refresh-subscribers-icon" class="fa-solid fa-rotate-right"></i>
+              <span>عرض / تحديث</span>
+            </button>
+          </div>
+
+          <div id="subscribers-status-msg" class="text-xs text-white/65 bg-plum-950/70 border border-white/10 rounded-xl p-3 text-center">
+            اضغط على "عرض / تحديث" لجلب بيانات المشتركات من قاعدة البيانات.
+          </div>
+
+          <div id="subscribers-list" class="hidden space-y-2.5 mt-3 max-h-80 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Account & Reset Actions -->
+        <div class="text-center space-y-2">
+          <button
+            type="button"
+            onclick="logoutExclusiveSession()"
+            class="text-xs text-champagne-300/85 hover:text-champagne-200 underline py-1.5 px-4"
+          >
+            تسجيل الخروج من الحساب
+          </button>
+          <br />
+          <button
+            id="btn-reset-trigger"
+            type="button"
+            onclick="toggleResetConfirm(true)"
+            class="text-xs text-red-300/80 hover:text-red-300 underline py-2 px-4"
+          >
+            إعادة ضبط التقدم والتيجان
+          </button>
+
+          <div id="reset-confirm-box" class="hidden mt-3 bg-red-950/60 border border-red-500/40 rounded-2xl p-4">
+            <p class="text-xs text-red-200 mb-3 font-semibold">هل أنت متأكد من حذف جميع التيجان والتقدم المحفوظ؟</p>
+            <div class="flex justify-center gap-3">
+              <button type="button" onclick="resetAllProgress()" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-xl">
+                نعم، احذف التقدم
+              </button>
+              <button type="button" onclick="toggleResetConfirm(false)" class="bg-plum-700 text-white text-xs font-bold px-4 py-2 rounded-xl">
+                إلغاء
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Topic Completion Modal -->
+    <div id="topic-complete-modal" class="hidden fixed inset-0 z-50 bg-plum-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-plum-700 border border-champagne-400/40 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl animate-pop-in">
+        <div class="text-6xl mb-3">🏆</div>
+        <h3 class="text-2xl font-extrabold text-white mb-1">أحسنت صنعاً!</h3>
+        <p id="modal-topic-name" class="text-champagne-400 text-sm font-bold mb-4">
+          أنهيت جمل موضوع: في المطعم
+        </p>
+        <div class="bg-plum-900/80 rounded-2xl p-3.5 mb-5 border border-white/10 flex justify-around">
+          <div>
+            <div class="text-xs text-white/60">رصيد التيجان</div>
+            <div id="modal-crowns" class="font-turkish text-lg font-extrabold text-champagne-400 mt-0.5">👑 0</div>
+          </div>
+          <div class="w-px bg-white/10"></div>
+          <div>
+            <div class="text-xs text-white/60">جمل الموضوع</div>
+            <div id="modal-topic-score" class="font-turkish text-lg font-extrabold text-emerald-400 mt-0.5">10 / 10</div>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <button
+            type="button"
+            onclick="closeModalAndGoHome()"
+            class="w-full py-3 rounded-xl bg-champagne-400 hover:bg-champagne-300 text-plum-950 font-extrabold text-sm transition"
+          >
+            اختيار موضوع جديد
+          </button>
+          <button
+            type="button"
+            onclick="restartCurrentTopic()"
+            class="w-full py-2.5 rounded-xl bg-plum-800 hover:bg-plum-900 text-white/90 font-bold text-xs border border-white/10 transition"
+          >
+            إعادة تدريب هذا الموضوع
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 w-full max-w-md z-30 bg-plum-900/95 backdrop-blur-md border-t border-white/10 px-6 py-2.5 flex items-center justify-around">
+      <button
+        id="nav-home"
+        type="button"
+        onclick="navigateTo('home')"
+        class="flex flex-col items-center gap-1 py-1 px-6 rounded-xl text-champagne-400 transition"
+      >
+        <span class="text-xl leading-none">🏠</span>
+        <span class="text-xs font-bold">الرئيسية</span>
+      </button>
+
+      <button
+        id="nav-profile"
+        type="button"
+        onclick="navigateTo('profile')"
+        class="flex flex-col items-center gap-1 py-1 px-6 rounded-xl text-white/50 hover:text-white/80 transition"
+      >
+        <span class="text-xl leading-none">👤</span>
+        <span class="text-xs font-bold">بروفايلي</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION: GOOGLE SHEET & FIREBASE REALTIME DATABASE
+    // =========================================================================
+    const SHEET_ID = '1z65z3PrJzbHyUy-nkGvC8IRFHgKsgECHbw--v_SVbfo';
+    const RTDB_BASE_URL = 'https://cumle-hezinesi-default-rtdb.firebaseio.com';
+    const MASTER_ADMIN_EMAIL = 'paradise.aaie@gmail.com';
+
+    const SESSION_STORAGE_KEY = 'paradisetürk_cumle_session_v1';
+    const DEVICE_STORAGE_KEY = 'paradisetürk_cumle_device_id_v1';
+    const STORAGE_KEY_PREFIX = 'paradisetürk_cumle_progress_v1_';
+
+    window.addEventListener('error', function () {
+      try {
+        setLoginLoading(false);
+      } catch (_) {}
+    });
+
+    window.addEventListener('unhandledrejection', function () {
+      try {
+        setLoginLoading(false);
+      } catch (_) {}
+    });
+
+    // =========================================================================
+    // 50 TOPICS x 10 SENTENCES = 500 TURKISH-ARABIC SENTENCES
+    // =========================================================================
+    const TOPICS_DATA = [
+      {
+        id: 1, titleAr: "في المطعم", titleTr: "Restoranda", icon: "🍽️", sceneType: "restaurant",
+        sentences: [
+          { tr: "Menüyü alabilir miyim?", ar: "هل يمكنني الحصول على قائمة الطعام؟" },
+          { tr: "Bir masa boş mu?", ar: "هل توجد طاولة فارغة؟" },
+          { tr: "İki kişilik bir masa istiyoruz.", ar: "نريد طاولة لشخصين." },
+          { tr: "Ne tavsiye edersiniz?", ar: "ماذا تنصحونني؟" },
+          { tr: "Bu yemeğin içinde ne var?", ar: "ماذا يوجد في هذا الطبق؟" },
+          { tr: "Et yemiyorum, tavuk var mı?", ar: "لا آكل اللحم، هل يوجد دجاج؟" },
+          { tr: "Bir porsiyon kebap alabilir miyim?", ar: "هل يمكنني طلب وجبة كباب؟" },
+          { tr: "Yanında salata da alabilir miyim?", ar: "هل يمكنني الحصول على سلطة بجانبه أيضاً؟" },
+          { tr: "Hesabı alabilir miyim?", ar: "هل يمكنني الحصول على الحساب؟" },
+          { tr: "Kartla ödeme yapabilir miyim?", ar: "هل يمكنني الدفع بالبطاقة؟" }
+        ]
+      },
+      {
+        id: 2, titleAr: "في المقهى", titleTr: "Kafede", icon: "☕", sceneType: "cafe",
+        sentences: [
+          { tr: "Bir kahve alabilir miyim?", ar: "هل يمكنني الحصول على قهوة؟" },
+          { tr: "Türk kahvesi istiyorum.", ar: "أريد قهوة تركية." },
+          { tr: "Sütlü kahveniz var mı?", ar: "هل لديكم قهوة بالحليب؟" },
+          { tr: "Şekersiz olsun, lütfen.", ar: "أريدها من دون سكر، من فضلك." },
+          { tr: "Soğuk bir içecek alabilir miyim?", ar: "هل يمكنني الحصول على مشروب بارد؟" },
+          { tr: "Burada oturabilir miyiz?", ar: "هل يمكننا الجلوس هنا؟" },
+          { tr: "Wi-Fi şifresi nedir?", ar: "ما كلمة مرور الواي فاي؟" },
+          { tr: "Kahvemi paket yapabilir misiniz?", ar: "هل يمكنكم تغليف قهوتي لأخذها معي؟" },
+          { tr: "Bir bardak su da alabilir miyim?", ar: "هل يمكنني الحصول على كأس ماء أيضاً؟" },
+          { tr: "Hesabı ayrı ayrı ödeyebilir miyiz?", ar: "هل يمكننا دفع الحساب بشكل منفصل؟" }
+        ]
+      },
+      {
+        id: 3, titleAr: "في السوق", titleTr: "Pazarda", icon: "🧺", sceneType: "market",
+        sentences: [
+          { tr: "Bu domateslerin kilosu ne kadar?", ar: "بكم كيلو هذه البندورة؟" },
+          { tr: "Bir kilo elma alabilir miyim?", ar: "هل يمكنني شراء كيلو تفاح؟" },
+          { tr: "Daha taze olanları var mı?", ar: "هل يوجد منها أنواع أكثر طزاجة؟" },
+          { tr: "Yarım kilo yeterli.", ar: "نصف كيلو يكفي." },
+          { tr: "Bunlar çok pahalı.", ar: "هذه غالية جداً." },
+          { tr: "Biraz indirim yapar mısınız?", ar: "هل يمكنكم تخفيض السعر قليلاً؟" },
+          { tr: "Bu meyve tatlı mı?", ar: "هل هذه الفاكهة حلوة؟" },
+          { tr: "İki tane alacağım.", ar: "سأشتري حبتين." },
+          { tr: "Hepsini tartabilir misiniz?", ar: "هل يمكنكم وزنها كلها؟" },
+          { tr: "Poşet alabilir miyim?", ar: "هل يمكنني الحصول على كيس؟" }
+        ]
+      },
+      {
+        id: 4, titleAr: "في السوبر ماركت", titleTr: "Markette", icon: "🛒", sceneType: "supermarket",
+        sentences: [
+          { tr: "Pirinç hangi reyonda?", ar: "في أي قسم يوجد الأرز؟" },
+          { tr: "Süt almak istiyorum.", ar: "أريد شراء الحليب." },
+          { tr: "Bu ürünün son kullanma tarihi ne zaman?", ar: "متى تاريخ انتهاء صلاحية هذا المنتج؟" },
+          { tr: "Başka bir markası var mı?", ar: "هل توجد منه علامة تجارية أخرى؟" },
+          { tr: "İndirimde olan ürünler nerede?", ar: "أين المنتجات التي عليها تخفيضات؟" },
+          { tr: "Alışveriş arabası alabilir miyim?", ar: "هل يمكنني أخذ عربة تسوق؟" },
+          { tr: "Bu ürün iki al bir öde kampanyasında mı?", ar: "هل هذا المنتج ضمن عرض اشترِ قطعتين وادفع ثمن واحدة؟" },
+          { tr: "Kasaya nereden gidebilirim?", ar: "من أين أستطيع الوصول إلى صندوق الدفع؟" },
+          { tr: "Fişimi alabilir miyim?", ar: "هل يمكنني أخذ الفاتورة؟" },
+          { tr: "Alışveriş poşeti istemiyorum.", ar: "لا أريد كيس تسوق." }
+        ]
+      },
+      {
+        id: 5, titleAr: "في المخبز", titleTr: "Fırında", icon: "🥐", sceneType: "bakery",
+        sentences: [
+          { tr: "Bir ekmek alabilir miyim?", ar: "هل يمكنني الحصول على رغيف خبز؟" },
+          { tr: "Taze ekmek ne zaman çıkıyor?", ar: "متى يخرج الخبز الطازج؟" },
+          { tr: "Simitler sıcak mı?", ar: "هل السميت ساخن؟" },
+          { tr: "İki tane poğaça istiyorum.", ar: "أريد قطعتين من البوغاچا." },
+          { tr: "Açma var mı?", ar: "هل يوجد آچما؟" },
+          { tr: "Bu börek peynirli mi?", ar: "هل هذه البوريك بالجبنة؟" },
+          { tr: "Bir kilo baklava alabilir miyim?", ar: "هل يمكنني شراء كيلو بقلاوة؟" },
+          { tr: "Tatlı olanlardan istiyorum.", ar: "أريد من الأنواع الحلوة." },
+          { tr: "Hepsini kutuya koyabilir misiniz?", ar: "هل يمكنكم وضعها كلها في علبة؟" },
+          { tr: "Kredi kartı geçerli mi?", ar: "هل تقبلون الدفع بالبطاقة؟" }
+        ]
+      },
+      {
+        id: 6, titleAr: "في المطار", titleTr: "Havalimanında", icon: "✈️", sceneType: "airport",
+        sentences: [
+          { tr: "Uçağım saat kaçta kalkıyor?", ar: "في أي ساعة تقلع طائرتي؟" },
+          { tr: "Uçuşum ertelendi mi?", ar: "هل تأخرت رحلتي؟" },
+          { tr: "Check-in işlemini nerede yapabilirim?", ar: "أين يمكنني إنهاء إجراءات تسجيل السفر؟" },
+          { tr: "Bagajımı nereye teslim etmeliyim?", ar: "أين يجب أن أسلّم أمتعتي؟" },
+          { tr: "Kaç numaralı kapıdan bineceğim?", ar: "من أي بوابة سأصعد إلى الطائرة؟" },
+          { tr: "Pasaport kontrolü nerede?", ar: "أين مراقبة جوازات السفر؟" },
+          { tr: "El bagajımın ağırlığı uygun mu?", ar: "هل وزن حقيبة اليد مناسب؟" },
+          { tr: "Uçağa binmek için ne zaman sıraya girmeliyim?", ar: "متى يجب أن أقف في الطابور للصعود إلى الطائرة؟" },
+          { tr: "Bagajım henüz gelmedi.", ar: "أمتعتي لم تصل بعد." },
+          { tr: "Havalimanından şehir merkezine nasıl gidebilirim?", ar: "كيف أستطيع الذهاب من المطار إلى مركز المدينة؟" }
+        ]
+      },
+      {
+        id: 7, titleAr: "في الفندق", titleTr: "Otelde", icon: "🏨", sceneType: "hotel",
+        sentences: [
+          { tr: "Rezervasyonum var.", ar: "لدي حجز." },
+          { tr: "Benim adıma bir oda ayırtılmış.", ar: "توجد غرفة محجوزة باسمي." },
+          { tr: "Bir gece daha kalmak istiyorum.", ar: "أريد البقاء ليلة إضافية." },
+          { tr: "Kahvaltı fiyata dahil mi?", ar: "هل الإفطار مشمول في السعر؟" },
+          { tr: "Odam kaçıncı katta?", ar: "في أي طابق غرفتي؟" },
+          { tr: "İnternet şifresini alabilir miyim?", ar: "هل يمكنني الحصول على كلمة مرور الإنترنت؟" },
+          { tr: "Odamı temizleyebilir misiniz?", ar: "هل يمكنكم تنظيف غرفتي؟" },
+          { tr: "Klimayı çalıştıramıyorum.", ar: "لا أستطيع تشغيل المكيف." },
+          { tr: "Sıcak su gelmiyor.", ar: "لا يصل الماء الساخن." },
+          { tr: "Çıkış işlemini saat kaçta yapmalıyım?", ar: "في أي ساعة يجب أن أسلّم الغرفة؟" }
+        ]
+      },
+      {
+        id: 8, titleAr: "في المستشفى", titleTr: "Hastanede", icon: "🏥", sceneType: "hospital",
+        sentences: [
+          { tr: "Muayene olmak istiyorum.", ar: "أريد إجراء فحص طبي." },
+          { tr: "Randevum var.", ar: "لدي موعد." },
+          { tr: "Hangi bölüme gitmeliyim?", ar: "إلى أي قسم يجب أن أذهب؟" },
+          { tr: "Karnım çok ağrıyor.", ar: "بطني يؤلمني كثيراً." },
+          { tr: "Başım dönüyor.", ar: "أشعر بالدوار." },
+          { tr: "Ne zamandır bu şikâyetiniz var?", ar: "منذ متى تعاني من هذه الأعراض؟" },
+          { tr: "Kan tahlili yaptırmam gerekiyor mu?", ar: "هل أحتاج إلى إجراء تحليل دم؟" },
+          { tr: "Sonuçlar ne zaman çıkar?", ar: "متى تظهر النتائج؟" },
+          { tr: "Sigortam bu muayeneyi karşılıyor mu?", ar: "هل يغطي التأمين هذا الفحص؟" },
+          { tr: "Reçetemi nereden alabilirim?", ar: "من أين يمكنني الحصول على وصفتي الطبية؟" }
+        ]
+      },
+      {
+        id: 9, titleAr: "عند طبيب الأسنان", titleTr: "Dişçide", icon: "🦷", sceneType: "dentist",
+        sentences: [
+          { tr: "Dişim çok ağrıyor.", ar: "سني يؤلمني كثيراً." },
+          { tr: "Dişimi kontrol ettirmek istiyorum.", ar: "أريد فحص سني." },
+          { tr: "Dişimde çürük var mı?", ar: "هل يوجد تسوس في سني؟" },
+          { tr: "Dolgu yapılması gerekiyor mu?", ar: "هل أحتاج إلى حشوة؟" },
+          { tr: "Dişimi çektirmem gerekiyor mu?", ar: "هل يجب عليّ خلع سني؟" },
+          { tr: "Anestezi yapacak mısınız?", ar: "هل ستقومون بالتخدير؟" },
+          { tr: "İşlem ne kadar sürecek?", ar: "كم ستستغرق العملية؟" },
+          { tr: "Ağzımı kapatabilir miyim?", ar: "هل يمكنني إغلاق فمي؟" },
+          { tr: "Bir sonraki randevum ne zaman?", ar: "متى موعدي القادم؟" },
+          { tr: "Tedavinin toplam ücreti ne kadar?", ar: "كم التكلفة الإجمالية للعلاج؟" }
+        ]
+      },
+      {
+        id: 10, titleAr: "في الصيدلية", titleTr: "Eczanede", icon: "💊", sceneType: "pharmacy",
+        sentences: [
+          { tr: "Baş ağrısı için bir ilaç istiyorum.", ar: "أريد دواءً للصداع." },
+          { tr: "Bu ilacı reçetesiz alabilir miyim?", ar: "هل يمكنني شراء هذا الدواء من دون وصفة؟" },
+          { tr: "Günde kaç kez kullanmalıyım?", ar: "كم مرة يجب أن أستخدمه يومياً؟" },
+          { tr: "Yemekten önce mi sonra mı almalıyım?", ar: "هل أتناوله قبل الطعام أم بعده؟" },
+          { tr: "Bu ilacın yan etkileri var mı?", ar: "هل لهذا الدواء آثار جانبية؟" },
+          { tr: "Çocuklar için uygun mu?", ar: "هل هو مناسب للأطفال؟" },
+          { tr: "Daha ucuz bir alternatifi var mı?", ar: "هل يوجد بديل أرخص؟" },
+          { tr: "Öksürük şurubu istiyorum.", ar: "أريد شراباً للسعال." },
+          { tr: "Ateşimi ölçmek için termometre var mı?", ar: "هل لديكم ميزان حرارة لقياس حرارتي؟" },
+          { tr: "İlacı nasıl saklamalıyım?", ar: "كيف يجب أن أحفظ الدواء؟" }
+        ]
+      },
+      {
+        id: 11, titleAr: "النجار", titleTr: "Marangozda", icon: "🪚", sceneType: "carpenter",
+        sentences: [
+          { tr: "Bir dolap yaptırmak istiyorum.", ar: "أريد تفصيل خزانة." },
+          { tr: "Bu masayı tamir edebilir misiniz?", ar: "هل يمكنكم إصلاح هذه الطاولة؟" },
+          { tr: "Ahşabın rengini değiştirmek istiyorum.", ar: "أريد تغيير لون الخشب." },
+          { tr: "Bu ölçülere göre yapabilir misiniz?", ar: "هل يمكنكم صنعه وفق هذه القياسات؟" },
+          { tr: "Hangi ağaç türünü kullanıyorsunuz?", ar: "أي نوع من الخشب تستخدمون؟" },
+          { tr: "Daha sağlam bir malzeme istiyorum.", ar: "أريد مادة أكثر متانة." },
+          { tr: "Ne kadar sürede hazır olur?", ar: "خلال كم من الوقت سيكون جاهزاً؟" },
+          { tr: "Eve gelip ölçü alabilir misiniz?", ar: "هل يمكنكم المجيء إلى المنزل وأخذ القياسات؟" },
+          { tr: "Montaj ücretine dahil mi?", ar: "هل التركيب مشمول في السعر؟" },
+          { tr: "Toplam maliyeti ne kadar?", ar: "كم التكلفة الإجمالية؟" }
+        ]
+      },
+      {
+        id: 12, titleAr: "مصلح الهواتف", titleTr: "Tamircide", icon: "📱", sceneType: "phone_repair",
+        sentences: [
+          { tr: "Telefonum açılmıyor.", ar: "هاتفي لا يعمل." },
+          { tr: "Ekranım kırıldı.", ar: "شاشتي انكسرت." },
+          { tr: "Bataryam çok çabuk bitiyor.", ar: "بطاريتي تنفد بسرعة كبيرة." },
+          { tr: "Şarj cihazını taktığımda şarj olmuyor.", ar: "لا يشحن عندما أوصل الشاحن." },
+          { tr: "Telefonumun ekranını değiştirmek istiyorum.", ar: "أريد تغيير شاشة هاتفي." },
+          { tr: "İçindeki fotoğraflar silinir mi?", ar: "هل ستُحذف الصور الموجودة بداخله؟" },
+          { tr: "Tamir ne kadar sürer?", ar: "كم يستغرق التصليح؟" },
+          { tr: "Orijinal parça kullanıyor musunuz?", ar: "هل تستخدمون قطعاً أصلية؟" },
+          { tr: "Tamir için garanti veriyor musunuz?", ar: "هل تقدمون ضماناً على التصليح؟" },
+          { tr: "Telefonumu ne zaman teslim alabilirim?", ar: "متى يمكنني استلام هاتفي؟" }
+        ]
+      },
+      {
+        id: 13, titleAr: "في التاكسي", titleTr: "Takside", icon: "🚕", sceneType: "taxi",
+        sentences: [
+          { tr: "Şuraya gidebilir miyiz?", ar: "هل يمكننا الذهاب إلى هناك؟" },
+          { tr: "Bu adrese gitmek istiyorum.", ar: "أريد الذهاب إلى هذا العنوان." },
+          { tr: "Ne kadar sürer?", ar: "كم يستغرق الطريق؟" },
+          { tr: "Trafik çok yoğun mu?", ar: "هل حركة المرور مزدحمة جداً؟" },
+          { tr: "Burada durabilir misiniz?", ar: "هل يمكنكم التوقف هنا؟" },
+          { tr: "Biraz daha yavaş gidebilir misiniz?", ar: "هل يمكنكم القيادة ببطء أكثر؟" },
+          { tr: "Kısa bir yol var mı?", ar: "هل يوجد طريق أقصر؟" },
+          { tr: "Kartla ödeme yapabilir miyim?", ar: "هل يمكنني الدفع بالبطاقة؟" },
+          { tr: "Para üstü alabilir miyim?", ar: "هل يمكنني أخذ الباقي؟" },
+          { tr: "Beni şu köşede indirebilir misiniz?", ar: "هل يمكنكم إنزالي عند ذلك المنعطف؟" }
+        ]
+      },
+      {
+        id: 14, titleAr: "في الباص", titleTr: "Otobüste", icon: "🚌", sceneType: "bus",
+        sentences: [
+          { tr: "Bu otobüs merkeze gidiyor mu?", ar: "هل هذا الباص يذهب إلى المركز؟" },
+          { tr: "Hangi durakta inmeliyim?", ar: "في أي محطة يجب أن أنزل؟" },
+          { tr: "Bir sonraki durak neresi?", ar: "ما المحطة التالية؟" },
+          { tr: "Kartımı nerede doldurabilirim?", ar: "أين يمكنني شحن بطاقتي؟" },
+          { tr: "Bu koltuk boş mu?", ar: "هل هذا المقعد فارغ؟" },
+          { tr: "Benim durağımda beni uyarır mısınız?", ar: "هل تنبهني عندما نصل إلى محطتي؟" },
+          { tr: "Otobüs ne zaman gelecek?", ar: "متى سيصل الباص؟" },
+          { tr: "Bu otobüs havaalanına gidiyor mu?", ar: "هل هذا الباص يذهب إلى المطار؟" },
+          { tr: "Bir durak sonra ineceğim.", ar: "سأنزل بعد محطة واحدة." },
+          { tr: "Otobüste yer var mı?", ar: "هل يوجد مكان في الباص؟" }
+        ]
+      },
+      {
+        id: 15, titleAr: "في محطة المترو", titleTr: "Metroda", icon: "🚇", sceneType: "metro",
+        sentences: [
+          { tr: "Metro istasyonu nerede?", ar: "أين محطة المترو؟" },
+          { tr: "Hangi hatta binmeliyim?", ar: "أي خط يجب أن أستقل؟" },
+          { tr: "Aktarma yapmam gerekiyor mu?", ar: "هل أحتاج إلى تبديل الخط؟" },
+          { tr: "Bu metro hangi yöne gidiyor?", ar: "إلى أي اتجاه يذهب هذا المترو؟" },
+          { tr: "Kaç durak sonra ineceğim?", ar: "بعد كم محطة يجب أن أنزل؟" },
+          { tr: "Son metro saat kaçta?", ar: "في أي ساعة ينطلق آخر مترو؟" },
+          { tr: "Biletimi nereden alabilirim?", ar: "من أين يمكنني شراء التذكرة؟" },
+          { tr: "Bu kart metroda geçerli mi?", ar: "هل هذه البطاقة صالحة في المترو؟" },
+          { tr: "Metro neden gecikti?", ar: "لماذا تأخر المترو؟" },
+          { tr: "Çıkış hangi tarafta?", ar: "من أي جهة المخرج؟" }
+        ]
+      },
+      {
+        id: 16, titleAr: "في الميناء وركوب العبّارة", titleTr: "İskelede", icon: "⛴️", sceneType: "ferry",
+        sentences: [
+          { tr: "Feribot iskelesi nerede?", ar: "أين ميناء العبّارات؟" },
+          { tr: "Biletimi internetten aldım.", ar: "اشتريت تذكرتي عبر الإنترنت." },
+          { tr: "Bu feribot hangi adaya gidiyor?", ar: "إلى أي جزيرة تذهب هذه العبّارة؟" },
+          { tr: "Sefer saat kaçta?", ar: "في أي ساعة تنطلق الرحلة؟" },
+          { tr: "Bir sonraki sefer ne zaman?", ar: "متى موعد الرحلة التالية؟" },
+          { tr: "Yolculuk ne kadar sürüyor?", ar: "كم تستغرق الرحلة؟" },
+          { tr: "Feribota nereden binebilirim?", ar: "من أين يمكنني الصعود إلى العبّارة؟" },
+          { tr: "Arabayla feribota binebilir miyim?", ar: "هل يمكنني الصعود إلى العبّارة بالسيارة؟" },
+          { tr: "Deniz çok dalgalı mı?", ar: "هل البحر كثير الأمواج؟" },
+          { tr: "İniş kapısı nerede?", ar: "أين بوابة النزول؟" }
+        ]
+      },
+      {
+        id: 17, titleAr: "في الشارع والاتجاهات", titleTr: "Sokakta", icon: "🧭", sceneType: "directions",
+        sentences: [
+          { tr: "Affedersiniz, burası neresi?", ar: "عذراً، أين أنا الآن؟" },
+          { tr: "En yakın eczane nerede?", ar: "أين أقرب صيدلية؟" },
+          { tr: "Şehir merkezine nasıl gidebilirim?", ar: "كيف أستطيع الذهاب إلى مركز المدينة؟" },
+          { tr: "Buraya yürüyerek gidebilir miyim?", ar: "هل يمكنني الذهاب إلى هناك مشياً؟" },
+          { tr: "Ne kadar uzaklıkta?", ar: "كم يبعد المكان؟" },
+          { tr: "Sağa mı sola mı dönmeliyim?", ar: "هل يجب أن أنعطف يميناً أم يساراً؟" },
+          { tr: "Bu caddeye nasıl ulaşabilirim?", ar: "كيف أصل إلى هذا الشارع؟" },
+          { tr: "Kayboldum, bana yardımcı olabilir misiniz?", ar: "لقد ضللت الطريق، هل يمكنكم مساعدتي؟" },
+          { tr: "Haritada burayı gösterebilir misiniz?", ar: "هل يمكنكم إظهار هذا المكان على الخريطة؟" },
+          { tr: "Çok teşekkür ederim, iyi günler.", ar: "شكراً جزيلاً، أتمنى لكم يوماً سعيداً." }
+        ]
+      },
+      {
+        id: 18, titleAr: "في معرض السيارات", titleTr: "Galeride", icon: "🚗", sceneType: "car_dealer",
+        sentences: [
+          { tr: "Bu aracı incelemek istiyorum.", ar: "أريد معاينة هذه السيارة." },
+          { tr: "Araba kaç model?", ar: "من أي موديل هذه السيارة؟" },
+          { tr: "Kaç kilometrede?", ar: "كم قطعت من الكيلومترات؟" },
+          { tr: "Daha önce kazası oldu mu?", ar: "هل تعرضت لحادث من قبل؟" },
+          { tr: "Boya veya değişen parçası var mı?", ar: "هل فيها أجزاء مطلية أو مستبدلة؟" },
+          { tr: "Aracın fiyatı ne kadar?", ar: "كم سعر السيارة؟" },
+          { tr: "Fiyatta biraz indirim yapabilir misiniz?", ar: "هل يمكنكم تخفيض السعر قليلاً؟" },
+          { tr: "Test sürüşü yapabilir miyim?", ar: "هل يمكنني تجربة قيادتها؟" },
+          { tr: "Taksitle ödeme imkânı var mı?", ar: "هل توجد إمكانية للدفع بالتقسيط؟" },
+          { tr: "Arabayı ne zaman teslim alabilirim?", ar: "متى يمكنني استلام السيارة؟" }
+        ]
+      },
+      {
+        id: 19, titleAr: "في محل الملابس", titleTr: "Giyimde", icon: "👔", sceneType: "clothes",
+        sentences: [
+          { tr: "Bu gömleğin başka rengi var mı?", ar: "هل يوجد لون آخر من هذا القميص؟" },
+          { tr: "Bedenimi bulabilir miyim?", ar: "هل يمكنني العثور على مقاسي؟" },
+          { tr: "Bunu denemek istiyorum.", ar: "أريد تجربة هذا." },
+          { tr: "Deneme kabini nerede?", ar: "أين غرفة القياس؟" },
+          { tr: "Bir beden büyüğünü alabilir miyim?", ar: "هل يمكنني الحصول على مقاس أكبر بدرجة؟" },
+          { tr: "Bu pantolon bana biraz dar geldi.", ar: "هذا البنطال ضيق عليّ قليلاً." },
+          { tr: "Başka modelleriniz var mı?", ar: "هل لديكم موديلات أخرى؟" },
+          { tr: "İndirim ne zamana kadar devam ediyor?", ar: "حتى متى يستمر التخفيض؟" },
+          { tr: "Bunu değiştirebilir miyim?", ar: "هل يمكنني استبدال هذا؟" },
+          { tr: "Fişimi kaybetmedim, yanımda.", ar: "لم أفقد فاتورتي، إنها معي." }
+        ]
+      },
+      {
+        id: 20, titleAr: "في محل الأحذية", titleTr: "Ayakkabıda", icon: "👟", sceneType: "shoes",
+        sentences: [
+          { tr: "Spor ayakkabı arıyorum.", ar: "أبحث عن حذاء رياضي." },
+          { tr: "Bu ayakkabının 38 numarası var mı?", ar: "هل يوجد هذا الحذاء بمقاس 38؟" },
+          { tr: "Başka rengini görebilir miyim?", ar: "هل يمكنني رؤية لون آخر منه؟" },
+          { tr: "İkisini de denemek istiyorum.", ar: "أريد تجربة الحذاءين معاً." },
+          { tr: "Ayağımı sıkıyor.", ar: "إنه يضغط على قدمي." },
+          { tr: "Bir numara büyüğünü getirebilir misiniz?", ar: "هل يمكنكم إحضار مقاس أكبر بدرجة؟" },
+          { tr: "Bu ayakkabı su geçiriyor mu?", ar: "هل يسمح هذا الحذاء بدخول الماء؟" },
+          { tr: "Günlük kullanım için uygun mu?", ar: "هل هو مناسب للاستخدام اليومي؟" },
+          { tr: "Daha rahat bir model var mı?", ar: "هل يوجد موديل أكثر راحة؟" },
+          { tr: "Bu ayakkabıyı alacağım.", ar: "سأشتري هذا الحذاء." }
+        ]
+      },
+      {
+        id: 21, titleAr: "في الأدوات المنزلية", titleTr: "Züccaciyede", icon: "🥣", sceneType: "kitchenware",
+        sentences: [
+          { tr: "Yemek takımı arıyorum.", ar: "أبحث عن طقم سفرة." },
+          { tr: "Bu tabakların kaç kişilik seti var?", ar: "كم عدد الأشخاص الذين يكفيهم هذا الطقم؟" },
+          { tr: "Cam mı yoksa porselen mi?", ar: "هل هو زجاج أم بورسلان؟" },
+          { tr: "Bulaşık makinesinde yıkanabilir mi?", ar: "هل يمكن غسله في غسالة الصحون؟" },
+          { tr: "Bu tencerenin kapağı var mı?", ar: "هل لهذا القدر غطاء؟" },
+          { tr: "Daha büyük bir boyu var mı?", ar: "هل يوجد منه حجم أكبر؟" },
+          { tr: "Tek tek satın alabilir miyim?", ar: "هل يمكنني شراء القطع بشكل منفصل؟" },
+          { tr: "Bu ürünün garantisi var mı?", ar: "هل لهذا المنتج ضمان؟" },
+          { tr: "Eve teslimat yapıyor musunuz?", ar: "هل توصلون إلى المنزل؟" },
+          { tr: "Ürünleri güzelce paketleyebilir misiniz?", ar: "هل يمكنكم تغليف المنتجات جيداً؟" }
+        ]
+      },
+      {
+        id: 22, titleAr: "في محل الأثاث", titleTr: "Mobilyada", icon: "🛋️", sceneType: "furniture",
+        sentences: [
+          { tr: "Bir koltuk takımı arıyorum.", ar: "أبحث عن طقم كنب." },
+          { tr: "Bu koltuğun başka renkleri var mı?", ar: "هل يوجد لهذا الكنب ألوان أخرى؟" },
+          { tr: "Oturma odama uygun bir model istiyorum.", ar: "أريد موديل يناسب غرفة الجلوس لدي." },
+          { tr: "Kumaşı kolay temizleniyor mu?", ar: "هل يسهل تنظيف قماشه؟" },
+          { tr: "Bu masanın ölçüleri nedir?", ar: "ما قياسات هذه الطاولة؟" },
+          { tr: "Ürün hazır mı, yoksa sipariş mi vermeliyim?", ar: "هل المنتج جاهز أم يجب أن أطلبه؟" },
+          { tr: "Teslimat kaç gün sürer?", ar: "كم يوماً يستغرق التوصيل؟" },
+          { tr: "Kurulum hizmeti veriyor musunuz?", ar: "هل تقدمون خدمة التركيب؟" },
+          { tr: "Eski mobilyalarımı alıyor musunuz?", ar: "هل تأخذون أثاثي القديم؟" },
+          { tr: "Toplam fiyatı öğrenebilir miyim?", ar: "هل يمكنني معرفة السعر الإجمالي؟" }
+        ]
+      },
+      {
+        id: 23, titleAr: "في الإلكترونيات", titleTr: "Elektronikte", icon: "📺", sceneType: "electronics",
+        sentences: [
+          { tr: "Yeni bir televizyon almak istiyorum.", ar: "أريد شراء تلفاز جديد." },
+          { tr: "Bu cihazın özellikleri nelerdir?", ar: "ما مواصفات هذا الجهاز؟" },
+          { tr: "Daha büyük ekranlı bir model var mı?", ar: "هل يوجد موديل بشاشة أكبر؟" },
+          { tr: "Bu bilgisayar oyunlar için uygun mu?", ar: "هل هذا الكمبيوتر مناسب للألعاب؟" },
+          { tr: "Garanti süresi ne kadar?", ar: "كم مدة الضمان؟" },
+          { tr: "Ürünü deneyebilir miyim?", ar: "هل يمكنني تجربة المنتج؟" },
+          { tr: "Bu modelin daha yenisi çıktı mı?", ar: "هل صدر إصدار أحدث من هذا الموديل؟" },
+          { tr: "Taksitle satın alabilir miyim?", ar: "هل يمكنني شراؤه بالتقسيط؟" },
+          { tr: "Kutunun içinde hangi aksesuarlar var?", ar: "ما الملحقات الموجودة داخل العلبة؟" },
+          { tr: "Ürünü eve teslim edebilir misiniz?", ar: "هل يمكنكم توصيل المنتج إلى المنزل؟" }
+        ]
+      },
+      {
+        id: 24, titleAr: "في البنك", titleTr: "Bankada", icon: "🏦", sceneType: "bank",
+        sentences: [
+          { tr: "Yeni bir hesap açmak istiyorum.", ar: "أريد فتح حساب جديد." },
+          { tr: "Hesap açmak için hangi belgeler gerekiyor?", ar: "ما الأوراق المطلوبة لفتح حساب؟" },
+          { tr: "Banka kartımı kaybettim.", ar: "لقد فقدت بطاقتي البنكية." },
+          { tr: "Kartımı iptal etmek istiyorum.", ar: "أريد إلغاء بطاقتي." },
+          { tr: "Hesabımda ne kadar para var?", ar: "كم يوجد من المال في حسابي؟" },
+          { tr: "Para transferi yapmak istiyorum.", ar: "أريد إجراء تحويل مالي." },
+          { tr: "Günlük para çekme limitim ne kadar?", ar: "كم حد السحب اليومي لدي؟" },
+          { tr: "İnternet bankacılığını nasıl kullanabilirim?", ar: "كيف يمكنني استخدام الخدمات المصرفية عبر الإنترنت؟" },
+          { tr: "Hesap dökümü alabilir miyim?", ar: "هل يمكنني الحصول على كشف حساب؟" },
+          { tr: "İşlemim ne zaman tamamlanır?", ar: "متى تكتمل معاملتي؟" }
+        ]
+      },
+      {
+        id: 25, titleAr: "في مكتب البريد", titleTr: "Postanede", icon: "📦", sceneType: "post_office",
+        sentences: [
+          { tr: "Bir paket göndermek istiyorum.", ar: "أريد إرسال طرد." },
+          { tr: "Bu paketi yurt dışına gönderebilir miyim?", ar: "هل يمكنني إرسال هذا الطرد إلى الخارج؟" },
+          { tr: "Kargo ücreti ne kadar?", ar: "كم تكلفة الشحن؟" },
+          { tr: "Paketim kaç günde ulaşır?", ar: "خلال كم يوم يصل طردي؟" },
+          { tr: "Takip numarasını alabilir miyim?", ar: "هل يمكنني الحصول على رقم التتبع؟" },
+          { tr: "Bana gelen bir kargo var mı?", ar: "هل يوجد طرد وصل إليّ؟" },
+          { tr: "Kimliğimi göstermem gerekiyor mu?", ar: "هل يجب أن أُظهر هويتي؟" },
+          { tr: "Bu belgeyi iadeli taahhütlü göndermek istiyorum.", ar: "أريد إرسال هذه الوثيقة بالبريد المسجل مع إشعار بالاستلام." },
+          { tr: "Adresimi değiştirmek istiyorum.", ar: "أريد تغيير عنواني." },
+          { tr: "Kargom nerede, kontrol edebilir misiniz?", ar: "أين طردي؟ هل يمكنكم التحقق منه؟" }
+        ]
+      },
+      {
+        id: 26, titleAr: "في البلدية", titleTr: "Belediyede", icon: "🏛️", sceneType: "municipality",
+        sentences: [
+          { tr: "İkametgâh belgesi almak istiyorum.", ar: "أريد الحصول على وثيقة إثبات السكن." },
+          { tr: "Bu işlemi nerede yapabilirim?", ar: "أين يمكنني إجراء هذه المعاملة؟" },
+          { tr: "Hangi belgeleri getirmem gerekiyor?", ar: "ما الوثائق التي يجب أن أحضرها؟" },
+          { tr: "Randevu almam gerekiyor mu?", ar: "هل يجب أن أحجز موعداً؟" },
+          { tr: "Başvuru formunu doldurmama yardım eder misiniz?", ar: "هل يمكنكم مساعدتي في تعبئة استمارة الطلب؟" },
+          { tr: "Çöp toplama saatleri nedir?", ar: "ما مواعيد جمع القمامة؟" },
+          { tr: "Sokak lambası çalışmıyor.", ar: "مصباح الشارع لا يعمل." },
+          { tr: "Bu şikâyeti nereye bildirebilirim?", ar: "أين يمكنني تقديم هذه الشكوى؟" },
+          { tr: "İşlem için ücret ödemem gerekiyor mu?", ar: "هل يجب أن أدفع رسوماً مقابل المعاملة؟" },
+          { tr: "Başvurumun sonucunu nereden öğrenebilirim?", ar: "من أين يمكنني معرفة نتيجة طلبي؟" }
+        ]
+      },
+      {
+        id: 27, titleAr: "عند الحلاق", titleTr: "Berberde", icon: "✂️", sceneType: "barber",
+        sentences: [
+          { tr: "Saçımı kestirmek istiyorum.", ar: "أريد قص شعري." },
+          { tr: "Sadece uçlarından alın, lütfen.", ar: "قصّوا الأطراف فقط، من فضلكم." },
+          { tr: "Yanları biraz daha kısa olsun.", ar: "أريد الجانبين أقصر قليلاً." },
+          { tr: "Üst kısmı çok kısaltmayın.", ar: "لا تقصروا الجزء العلوي كثيراً." },
+          { tr: "Sakalımı da düzeltebilir misiniz?", ar: "هل يمكنكم تهذيب لحيتي أيضاً؟" },
+          { tr: "Saçımı yıkatmak istiyorum.", ar: "أريد غسل شعري." },
+          { tr: "Makineyle mi yoksa makasla mı keseceksiniz?", ar: "هل ستقصونه بالماكينة أم بالمقص؟" },
+          { tr: "Böyle daha iyi oldu.", ar: "هكذا أصبح أفضل." },
+          { tr: "Ne kadar ödemem gerekiyor?", ar: "كم يجب أن أدفع؟" },
+          { tr: "Bir sonraki randevumu almak istiyorum.", ar: "أريد حجز موعدي القادم." }
+        ]
+      },
+      {
+        id: 28, titleAr: "في صالون التجميل", titleTr: "Kuaförde", icon: "💅", sceneType: "beauty_salon",
+        sentences: [
+          { tr: "Kaşlarımı aldırmak istiyorum.", ar: "أريد ترتيب حواجبي." },
+          { tr: "Cilt bakımı yaptırmak istiyorum.", ar: "أريد إجراء عناية بالبشرة." },
+          { tr: "Hangi bakım türünü önerirsiniz?", ar: "أي نوع من العناية تنصحونني به؟" },
+          { tr: "Cildim hassas.", ar: "بشرتي حساسة." },
+          { tr: "Manikür ve pedikür yaptırmak istiyorum.", ar: "أريد عمل مانيكير وباديكير." },
+          { tr: "Oje renklerini görebilir miyim?", ar: "هل يمكنني رؤية ألوان طلاء الأظافر؟" },
+          { tr: "Bu işlem ne kadar sürüyor?", ar: "كم يستغرق هذا الإجراء؟" },
+          { tr: "Bugün için boş yeriniz var mı?", ar: "هل لديكم موعد متاح اليوم؟" },
+          { tr: "Fiyatlara neler dahil?", ar: "ماذا تشمل الأسعار؟" },
+          { tr: "Sonuçtan çok memnun kaldım.", ar: "أنا راضية جداً عن النتيجة." }
+        ]
+      },
+      {
+        id: 29, titleAr: "عند استئجار منزل", titleTr: "Ev Kiralarken", icon: "🔑", sceneType: "rent_home",
+        sentences: [
+          { tr: "Kiralık daire arıyorum.", ar: "أبحث عن شقة للإيجار." },
+          { tr: "Bu daire hâlâ kiralık mı?", ar: "هل هذه الشقة ما زالت للإيجار؟" },
+          { tr: "Aylık kira ne kadar?", ar: "كم الإيجار الشهري؟" },
+          { tr: "Aidat fiyata dahil mi?", ar: "هل رسوم الخدمات المشتركة مشمولة في السعر؟" },
+          { tr: "Depozito ne kadar?", ar: "كم مبلغ التأمين؟" },
+          { tr: "Ev kaç odalı?", ar: "كم غرفة في المنزل؟" },
+          { tr: "Isınma sistemi nasıl?", ar: "كيف نظام التدفئة؟" },
+          { tr: "Evi ne zaman görebilirim?", ar: "متى يمكنني معاينة المنزل؟" },
+          { tr: "Ev sahibiyle doğrudan görüşebilir miyim?", ar: "هل يمكنني التحدث مع صاحب المنزل مباشرة؟" },
+          { tr: "Kira sözleşmesini ne zaman imzalayabiliriz?", ar: "متى يمكننا توقيع عقد الإيجار؟" }
+        ]
+      },
+      {
+        id: 30, titleAr: "أعطال المنزل", titleTr: "Evde Arıza", icon: "🔧", sceneType: "home_repair",
+        sentences: [
+          { tr: "Musluk su akıtıyor.", ar: "الصنبور يسرّب الماء." },
+          { tr: "Lavabo tıkandı.", ar: "حوض المغسلة مسدود." },
+          { tr: "Elektrikler kesildi.", ar: "انقطعت الكهرباء." },
+          { tr: "Kombi çalışmıyor.", ar: "جهاز التدفئة لا يعمل." },
+          { tr: "Kapı kilidi bozuldu.", ar: "قفل الباب تعطل." },
+          { tr: "Banyoda su sızıntısı var.", ar: "يوجد تسرب ماء في الحمام." },
+          { tr: "Bir tesisatçı çağırmam gerekiyor.", ar: "أحتاج إلى استدعاء سبّاك." },
+          { tr: "Bugün gelip tamir edebilir misiniz?", ar: "هل يمكنكم المجيء اليوم وإصلاحه؟" },
+          { tr: "Tamir için gerekli malzemeleri siz mi getireceksiniz?", ar: "هل ستحضرون المواد اللازمة للإصلاح؟" },
+          { tr: "Lütfen tamirden sonra etrafı temizleyin.", ar: "من فضلكم نظفوا المكان بعد التصليح." }
+        ]
+      },
+      {
+        id: 31, titleAr: "شركة الاتصالات", titleTr: "Operatörde", icon: "📶", sceneType: "telecom",
+        sentences: [
+          { tr: "Yeni bir hat almak istiyorum.", ar: "أريد الحصول على خط جديد." },
+          { tr: "Hangi tarifeleriniz var?", ar: "ما الباقات المتوفرة لديكم؟" },
+          { tr: "İnternet paketimi değiştirmek istiyorum.", ar: "أريد تغيير باقة الإنترنت." },
+          { tr: "Kaç GB internetim kaldı?", ar: "كم غيغابايت إنترنت بقي لدي؟" },
+          { tr: "Faturam neden bu kadar yüksek?", ar: "لماذا فاتورتي مرتفعة إلى هذا الحد؟" },
+          { tr: "Numaramı başka bir operatöre taşımak istiyorum.", ar: "أريد نقل رقمي إلى شركة اتصالات أخرى." },
+          { tr: "Hattım çekmiyor.", ar: "الشبكة لا تعمل لدي." },
+          { tr: "İnternet bağlantım çok yavaş.", ar: "اتصال الإنترنت لدي بطيء جداً." },
+          { tr: "Otomatik ödeme talimatı vermek istiyorum.", ar: "أريد تفعيل الدفع التلقائي." },
+          { tr: "Sözleşmem ne zaman bitiyor?", ar: "متى ينتهي عقدي؟" }
+        ]
+      },
+      {
+        id: 32, titleAr: "في محطة الوقود", titleTr: "Benzinlikte", icon: "⛽", sceneType: "fuel",
+        sentences: [
+          { tr: "Depoyu doldurabilir misiniz?", ar: "هل يمكنكم ملء خزان الوقود؟" },
+          { tr: "Benzin almak istiyorum.", ar: "أريد شراء البنزين." },
+          { tr: "Motorin ne kadar?", ar: "كم سعر الديزل؟" },
+          { tr: "Depoyu fulleyin, lütfen.", ar: "املؤوا الخزان بالكامل، من فضلكم." },
+          { tr: "Lastiklerimin havasını kontrol edebilir misiniz?", ar: "هل يمكنكم فحص ضغط إطاراتي؟" },
+          { tr: "Camları da temizleyebilir misiniz?", ar: "هل يمكنكم تنظيف الزجاج أيضاً؟" },
+          { tr: "Yağ seviyesini kontrol ettirmek istiyorum.", ar: "أريد فحص مستوى الزيت." },
+          { tr: "Tuvalet nerede?", ar: "أين دورة المياه؟" },
+          { tr: "Marketten su alabilir miyim?", ar: "هل يمكنني شراء الماء من المتجر؟" },
+          { tr: "Ödemeyi pompadan yapabilir miyim?", ar: "هل يمكنني الدفع عند مضخة الوقود؟" }
+        ]
+      },
+      {
+        id: 33, titleAr: "ميكانيكي السيارات", titleTr: "Oto Tamirde", icon: "🔩", sceneType: "mechanic",
+        sentences: [
+          { tr: "Arabamdan garip bir ses geliyor.", ar: "يصدر من سيارتي صوت غريب." },
+          { tr: "Motoru kontrol edebilir misiniz?", ar: "هل يمكنكم فحص المحرك؟" },
+          { tr: "Frenler düzgün çalışmıyor.", ar: "الفرامل لا تعمل بشكل صحيح." },
+          { tr: "Araba çalışmıyor.", ar: "السيارة لا تعمل." },
+          { tr: "Lastiğim patladı.", ar: "إطار سيارتي انفجر." },
+          { tr: "Yağı değiştirmem gerekiyor.", ar: "أحتاج إلى تغيير الزيت." },
+          { tr: "Sorunun ne olduğunu bulabildiniz mi?", ar: "هل تمكنتم من معرفة المشكلة؟" },
+          { tr: "Yedek parça gerekiyor mu?", ar: "هل نحتاج إلى قطعة غيار؟" },
+          { tr: "Tamir masrafı ne kadar tutar?", ar: "كم ستبلغ تكلفة التصليح؟" },
+          { tr: "Arabayı bugün teslim alabilir miyim?", ar: "هل يمكنني استلام السيارة اليوم؟" }
+        ]
+      },
+      {
+        id: 34, titleAr: "تأجير السيارات", titleTr: "Araç Kirada", icon: "🚙", sceneType: "car_rental",
+        sentences: [
+          { tr: "Bir araba kiralamak istiyorum.", ar: "أريد استئجار سيارة." },
+          { tr: "Günlük kiralama ücreti ne kadar?", ar: "كم أجرة الاستئجار اليومية؟" },
+          { tr: "Otomatik vitesli bir araba istiyorum.", ar: "أريد سيارة بناقل حركة أوتوماتيكي." },
+          { tr: "Sigorta fiyata dahil mi?", ar: "هل التأمين مشمول في السعر؟" },
+          { tr: "Kaç günlük kiralayabilirim?", ar: "لكم يوماً يمكنني استئجار السيارة؟" },
+          { tr: "Arabayı başka bir şehirde teslim edebilir miyim?", ar: "هل يمكنني تسليم السيارة في مدينة أخرى؟" },
+          { tr: "Kilometre sınırı var mı?", ar: "هل يوجد حد أقصى للمسافة المسموح بها؟" },
+          { tr: "Depoyu dolu olarak mı teslim almalıyım?", ar: "هل يجب أن أستلم السيارة وخزان الوقود ممتلئ؟" },
+          { tr: "Arabayı teslim etmeden önce yıkatmam gerekiyor mu?", ar: "هل يجب أن أغسل السيارة قبل إعادتها؟" },
+          { tr: "Sözleşmeyi imzalayabilir miyim?", ar: "هل يمكنني توقيع العقد؟" }
+        ]
+      },
+      {
+        id: 35, titleAr: "في مركز الشرطة", titleTr: "Poliste", icon: "🚓", sceneType: "police",
+        sentences: [
+          { tr: "Bir şikâyette bulunmak istiyorum.", ar: "أريد تقديم شكوى." },
+          { tr: "Cüzdanımı kaybettim.", ar: "لقد فقدت محفظتي." },
+          { tr: "Telefonum çalındı.", ar: "هاتفي سُرق." },
+          { tr: "Olay nerede gerçekleşti?", ar: "أين وقعت الحادثة؟" },
+          { tr: "Ne zaman oldu?", ar: "متى حدث ذلك؟" },
+          { tr: "Kimliğimi yanımda getirdim.", ar: "أحضرت هويتي معي." },
+          { tr: "Tutanak tutabilir misiniz?", ar: "هل يمكنكم تنظيم محضر؟" },
+          { tr: "Bir tercümana ihtiyacım var.", ar: "أحتاج إلى مترجم." },
+          { tr: "Şikâyetimin bir kopyasını alabilir miyim?", ar: "هل يمكنني الحصول على نسخة من شكواي؟" },
+          { tr: "Bana nasıl ulaşabilirsiniz?", ar: "كيف يمكنكم التواصل معي؟" }
+        ]
+      },
+      {
+        id: 36, titleAr: "في الجامعة", titleTr: "Üniversitede", icon: "🎓", sceneType: "university",
+        sentences: [
+          { tr: "Üniversiteye kayıt yaptırmak istiyorum.", ar: "أريد التسجيل في الجامعة." },
+          { tr: "Başvuru tarihleri ne zaman?", ar: "متى مواعيد التقديم؟" },
+          { tr: "Hangi belgeleri hazırlamam gerekiyor?", ar: "ما الوثائق التي يجب أن أجهزها؟" },
+          { tr: "Dersler hangi binada yapılıyor?", ar: "في أي مبنى تُعقد المحاضرات؟" },
+          { tr: "Bu ders zorunlu mu?", ar: "هل هذه المادة إجبارية؟" },
+          { tr: "Sınav sonuçları açıklandı mı?", ar: "هل صدرت نتائج الامتحانات؟" },
+          { tr: "Öğrenci belgesi alabilir miyim?", ar: "هل يمكنني الحصول على وثيقة طالب؟" },
+          { tr: "Kütüphane saat kaça kadar açık?", ar: "حتى أي ساعة تبقى المكتبة مفتوحة؟" },
+          { tr: "Ders programımı nereden görebilirim?", ar: "من أين يمكنني رؤية جدولي الدراسي؟" },
+          { tr: "Öğrenci kartımı kaybettim.", ar: "لقد فقدت بطاقتي الجامعية." }
+        ]
+      },
+      {
+        id: 37, titleAr: "في المدرسة", titleTr: "Okulda", icon: "🏫", sceneType: "school",
+        sentences: [
+          { tr: "Çocuğumu okula kaydettirmek istiyorum.", ar: "أريد تسجيل طفلي في المدرسة." },
+          { tr: "Öğretmenle görüşebilir miyim?", ar: "هل يمكنني مقابلة المعلم؟" },
+          { tr: "Çocuğumun dersleri nasıl gidiyor?", ar: "كيف تسير دروس طفلي؟" },
+          { tr: "Okul ne zaman açılıyor?", ar: "متى تبدأ المدرسة؟" },
+          { tr: "Veli toplantısı ne zaman?", ar: "متى اجتماع أولياء الأمور؟" },
+          { tr: "Ödevlerini düzenli yapıyor mu?", ar: "هل يؤدي واجباته بانتظام؟" },
+          { tr: "Hangi kitapları satın almamız gerekiyor?", ar: "ما الكتب التي يجب أن نشتريها؟" },
+          { tr: "Servis ücreti ne kadar?", ar: "كم أجرة الحافلة المدرسية؟" },
+          { tr: "Çocuğum bugün okula gelemeyecek.", ar: "لن يستطيع طفلي الحضور إلى المدرسة اليوم." },
+          { tr: "Okulun tatil günleri ne zaman?", ar: "متى أيام عطلة المدرسة؟" }
+        ]
+      },
+      {
+        id: 38, titleAr: "في مكان العمل", titleTr: "İş Yerinde", icon: "💼", sceneType: "workplace",
+        sentences: [
+          { tr: "Bugün biraz geç kalacağım.", ar: "سأتأخر قليلاً اليوم." },
+          { tr: "Toplantı saat kaçta başlayacak?", ar: "في أي ساعة سيبدأ الاجتماع؟" },
+          { tr: "Bu dosyayı bana gönderebilir misiniz?", ar: "هل يمكنكم إرسال هذا الملف إليّ؟" },
+          { tr: "İşimi bitirdim.", ar: "أنهيت عملي." },
+          { tr: "Bu konuyu tekrar konuşmamız gerekiyor.", ar: "نحتاج إلى مناقشة هذا الموضوع مجدداً." },
+          { tr: "Bugün fazla mesai yapmam gerekiyor.", ar: "يجب أن أعمل ساعات إضافية اليوم." },
+          { tr: "Yarın izin almak istiyorum.", ar: "أريد أخذ إجازة غداً." },
+          { tr: "Bu projede birlikte çalışabilir miyiz?", ar: "هل يمكننا العمل معاً في هذا المشروع؟" },
+          { tr: "Raporu ne zamana kadar hazırlamalıyım?", ar: "حتى متى يجب أن أجهز التقرير؟" },
+          { tr: "Yardımınız için teşekkür ederim.", ar: "شكراً لمساعدتكم." }
+        ]
+      },
+      {
+        id: 39, titleAr: "في مقابلة العمل", titleTr: "Mülakatta", icon: "🤝", sceneType: "interview",
+        sentences: [
+          { tr: "İş ilanınızı gördüm ve başvurmak istiyorum.", ar: "رأيت إعلان الوظيفة وأريد التقدم إليها." },
+          { tr: "Daha önce bu alanda çalıştım.", ar: "عملت سابقاً في هذا المجال." },
+          { tr: "Kendimi geliştirmeye açığım.", ar: "أنا منفتح على تطوير نفسي." },
+          { tr: "Hangi görevlerden sorumlu olacağım?", ar: "ما المهام التي سأكون مسؤولاً عنها؟" },
+          { tr: "Çalışma saatleri nasıl?", ar: "كيف تكون ساعات العمل؟" },
+          { tr: "Maaş aralığı nedir?", ar: "ما نطاق الراتب؟" },
+          { tr: "Deneme süresi var mı?", ar: "هل توجد فترة تجريبية؟" },
+          { tr: "Ne zaman işe başlayabilirim?", ar: "متى يمكنني البدء بالعمل؟" },
+          { tr: "Başvurum hakkında ne zaman bilgi alabilirim?", ar: "متى يمكنني الحصول على معلومات حول طلبي؟" },
+          { tr: "Bu fırsat için teşekkür ederim.", ar: "شكراً لكم على هذه الفرصة." }
+        ]
+      },
+      {
+        id: 40, titleAr: "استلام طلب التوصيل", titleTr: "Teslimatta", icon: "📬", sceneType: "delivery",
+        sentences: [
+          { tr: "Kargom bugün gelecek mi?", ar: "هل سيصل طردي اليوم؟" },
+          { tr: "Evde kimse yoktu, değil mi?", ar: "لم يكن هناك أحد في المنزل، أليس كذلك؟" },
+          { tr: "Paketi komşuma bırakabilir misiniz?", ar: "هل يمكنكم ترك الطرد عند جاري؟" },
+          { tr: "Teslimat adresini değiştirmek istiyorum.", ar: "أريد تغيير عنوان التوصيل." },
+          { tr: "Kargo takip numaram bu.", ar: "هذا رقم تتبع الشحنة الخاص بي." },
+          { tr: "Paketim hasarlı geldi.", ar: "وصل طردي متضرراً." },
+          { tr: "Paketi teslim almadan önce kontrol edebilir miyim?", ar: "هل يمكنني فحص الطرد قبل استلامه؟" },
+          { tr: "İmza atmam gerekiyor mu?", ar: "هل يجب أن أوقع؟" },
+          { tr: "Kargoyu başka bir gün getirebilir misiniz?", ar: "هل يمكنكم إحضار الشحنة في يوم آخر؟" },
+          { tr: "Teslimat mesajı almadım.", ar: "لم أتلقَّ رسالة بخصوص التوصيل." }
+        ]
+      },
+      {
+        id: 41, titleAr: "إرجاع واستبدال منتج", titleTr: "İade ve Değişim", icon: "🔄", sceneType: "return_item",
+        sentences: [
+          { tr: "Bu ürünü iade etmek istiyorum.", ar: "أريد إرجاع هذا المنتج." },
+          { tr: "Ürün beklentilerimi karşılamadı.", ar: "المنتج لم يكن بالمستوى الذي توقعته." },
+          { tr: "Yanlış ürün gönderilmiş.", ar: "تم إرسال منتج خاطئ." },
+          { tr: "Ürün arızalı çıktı.", ar: "تبيّن أن المنتج معطل." },
+          { tr: "Başka bir ürünle değiştirebilir miyim?", ar: "هل يمكنني استبداله بمنتج آخر؟" },
+          { tr: "Para iadesi ne zaman yapılır?", ar: "متى يتم استرداد المبلغ؟" },
+          { tr: "Fişim yanımda.", ar: "فاتورتي معي." },
+          { tr: "İade süresi kaç gün?", ar: "كم مدة الإرجاع المسموح بها؟" },
+          { tr: "Ürünü kullanmadım.", ar: "لم أستخدم المنتج." },
+          { tr: "Yardımınız için teşekkür ederim.", ar: "شكراً لمساعدتكم." }
+        ]
+      },
+      {
+        id: 42, titleAr: "مكتب السياحة", titleTr: "Turizmde", icon: "🗺️", sceneType: "tourism",
+        sentences: [
+          { tr: "Şehirde gezilecek yerler nereler?", ar: "ما الأماكن التي يمكن زيارتها في المدينة؟" },
+          { tr: "Bir şehir haritası alabilir miyim?", ar: "هل يمكنني الحصول على خريطة للمدينة؟" },
+          { tr: "Rehberli turlar düzenliyor musunuz?", ar: "هل تنظمون جولات مع مرشد سياحي؟" },
+          { tr: "En popüler turistik yer hangisi?", ar: "ما أشهر مكان سياحي؟" },
+          { tr: "Buraya toplu taşımayla nasıl gidebilirim?", ar: "كيف أستطيع الوصول إلى هنا بالمواصلات العامة؟" },
+          { tr: "Müze giriş ücreti ne kadar?", ar: "كم رسوم دخول المتحف؟" },
+          { tr: "Yakınlarda güzel bir restoran var mı?", ar: "هل يوجد مطعم جيد بالقرب من هنا؟" },
+          { tr: "Bir günlük gezi planı önerebilir misiniz?", ar: "هل يمكنكم اقتراح برنامج لرحلة ليوم واحد؟" },
+          { tr: "Tekne turu yapmak istiyorum.", ar: "أريد القيام بجولة بالقارب." },
+          { tr: "Bu bölgede nereleri görmemi tavsiye edersiniz?", ar: "ما الأماكن التي تنصحونني بزيارتها في هذه المنطقة؟" }
+        ]
+      },
+      {
+        id: 43, titleAr: "في المتحف", titleTr: "Müzede", icon: "🏺", sceneType: "museum",
+        sentences: [
+          { tr: "Müze saat kaçta açılıyor?", ar: "في أي ساعة يفتح المتحف؟" },
+          { tr: "Giriş bileti ne kadar?", ar: "كم سعر تذكرة الدخول؟" },
+          { tr: "Öğrenci indirimi var mı?", ar: "هل يوجد تخفيض للطلاب؟" },
+          { tr: "Fotoğraf çekmek serbest mi?", ar: "هل التصوير مسموح؟" },
+          { tr: "Sesli rehber alabilir miyim?", ar: "هل يمكنني الحصول على دليل صوتي؟" },
+          { tr: "Bu eser kaç yıllık?", ar: "كم عمر هذه القطعة الأثرية؟" },
+          { tr: "Bu bölümde neler sergileniyor?", ar: "ماذا يُعرض في هذا القسم؟" },
+          { tr: "Müze turu ne kadar sürüyor?", ar: "كم تستغرق الجولة في المتحف؟" },
+          { tr: "Hediyelik eşya dükkânı nerede?", ar: "أين متجر الهدايا التذكارية؟" },
+          { tr: "Müze kartı geçerli mi?", ar: "هل بطاقة المتاحف صالحة هنا؟" }
+        ]
+      },
+      {
+        id: 44, titleAr: "في الحديقة", titleTr: "Parkta", icon: "🌳", sceneType: "park",
+        sentences: [
+          { tr: "Burada piknik yapabilir miyiz?", ar: "هل يمكننا القيام بنزهة هنا؟" },
+          { tr: "Çocuk oyun alanı nerede?", ar: "أين منطقة ألعاب الأطفال؟" },
+          { tr: "Bisiklet kiralayabilir miyim?", ar: "هل يمكنني استئجار دراجة؟" },
+          { tr: "Köpeğimi gezdirebilir miyim?", ar: "هل يمكنني التنزه مع كلبي؟" },
+          { tr: "Bu bank boş mu?", ar: "هل هذا المقعد فارغ؟" },
+          { tr: "Tuvaletler nerede?", ar: "أين دورات المياه؟" },
+          { tr: "Burada mangal yapmak yasak mı?", ar: "هل الشواء ممنوع هنا؟" },
+          { tr: "Park saat kaçta kapanıyor?", ar: "في أي ساعة تغلق الحديقة؟" },
+          { tr: "Çöp kutusu nerede?", ar: "أين سلة المهملات؟" },
+          { tr: "Hava çok güzel, biraz yürüyelim mi?", ar: "الطقس جميل جداً، هل نتمشى قليلاً؟" }
+        ]
+      },
+      {
+        id: 45, titleAr: "في النادي الرياضي", titleTr: "Spor Salonunda", icon: "🏋️", sceneType: "gym",
+        sentences: [
+          { tr: "Spor salonuna üye olmak istiyorum.", ar: "أريد الاشتراك في النادي الرياضي." },
+          { tr: "Aylık üyelik ücreti ne kadar?", ar: "كم رسوم الاشتراك الشهري؟" },
+          { tr: "Deneme antrenmanı yapabilir miyim?", ar: "هل يمكنني تجربة تمرين؟" },
+          { tr: "Antrenörle çalışmak istiyorum.", ar: "أريد التدريب مع مدرب." },
+          { tr: "Koşu bantları nerede?", ar: "أين أجهزة المشي؟" },
+          { tr: "Ağırlık çalışmaya yeni başladım.", ar: "بدأت حديثاً تمارين الأوزان." },
+          { tr: "Bu aleti nasıl kullanabilirim?", ar: "كيف يمكنني استخدام هذا الجهاز؟" },
+          { tr: "Duş ve soyunma odaları nerede?", ar: "أين غرف الاستحمام وتبديل الملابس؟" },
+          { tr: "Grup dersleri hangi günlerde yapılıyor?", ar: "في أي أيام تُقام الحصص الجماعية؟" },
+          { tr: "Üyeliğimi dondurabilir miyim?", ar: "هل يمكنني تجميد اشتراكي؟" }
+        ]
+      },
+      {
+        id: 46, titleAr: "في السينما", titleTr: "Sinemada", icon: "🎬", sceneType: "cinema",
+        sentences: [
+          { tr: "Hangi filmler gösterimde?", ar: "ما الأفلام المعروضة حالياً؟" },
+          { tr: "Bu akşam için iki bilet istiyorum.", ar: "أريد تذكرتين لهذا المساء." },
+          { tr: "Film saat kaçta başlıyor?", ar: "في أي ساعة يبدأ الفيلم؟" },
+          { tr: "Altyazılı seans var mı?", ar: "هل توجد عروض مع ترجمة مكتوبة؟" },
+          { tr: "Hangi koltuklar boş?", ar: "أي المقاعد فارغة؟" },
+          { tr: "Yan yana iki koltuk istiyoruz.", ar: "نريد مقعدين متجاورين." },
+          { tr: "Film kaç saat sürüyor?", ar: "كم ساعة يستغرق الفيلم؟" },
+          { tr: "Patlamış mısır alabilir miyim?", ar: "هل يمكنني شراء الفشار؟" },
+          { tr: "Salon numarası kaç?", ar: "ما رقم القاعة؟" },
+          { tr: "Film çok güzeldi, beğendim.", ar: "كان الفيلم جميلاً جداً، أعجبني." }
+        ]
+      },
+      {
+        id: 47, titleAr: "زيارة صديق", titleTr: "Arkadaşta", icon: "🎁", sceneType: "friend_visit",
+        sentences: [
+          { tr: "Uzun zamandır görüşemedik.", ar: "لم نلتقِ منذ وقت طويل." },
+          { tr: "Seni görmek çok güzel.", ar: "من الجميل جداً رؤيتك." },
+          { tr: "Evini çok beğendim.", ar: "أعجبني منزلك كثيراً." },
+          { tr: "Sana küçük bir hediye getirdim.", ar: "أحضرت لك هدية صغيرة." },
+          { tr: "Bir kahve içer misin?", ar: "هل تشرب قهوة؟" },
+          { tr: "Yolculuk nasıl geçti?", ar: "كيف كانت رحلتك؟" },
+          { tr: "Buraya gelirken seni düşündüm.", ar: "فكرت بك أثناء قدومي إلى هنا." },
+          { tr: "Biraz daha oturmak isterdim ama gitmem gerekiyor.", ar: "كنت أود البقاء قليلاً، لكن يجب أن أذهب." },
+          { tr: "Bizi de mutlaka ziyaret et.", ar: "يجب أن تزورنا أنت أيضاً بالتأكيد." },
+          { tr: "Her şey için teşekkür ederim.", ar: "شكراً لك على كل شيء." }
+        ]
+      },
+      {
+        id: 48, titleAr: "مع الجيران", titleTr: "Komşularla", icon: "🏘️", sceneType: "neighbors",
+        sentences: [
+          { tr: "Merhaba, yeni taşındım.", ar: "مرحباً، لقد انتقلت حديثاً إلى هنا." },
+          { tr: "Ben sizin yeni komşunuzum.", ar: "أنا جارك الجديد." },
+          { tr: "Bu binada kaç yıldır oturuyorsunuz?", ar: "منذ كم سنة تسكنون في هذا المبنى؟" },
+          { tr: "Çöpü hangi günler çıkarıyoruz?", ar: "في أي أيام نُخرج القمامة؟" },
+          { tr: "Apartman aidatı ne kadar?", ar: "كم رسوم المبنى الشهرية؟" },
+          { tr: "Bir konuda yardımınıza ihtiyacım var.", ar: "أحتاج إلى مساعدتكم في أمر ما." },
+          { tr: "Gürültü için kusura bakmayın.", ar: "أعتذر عن الإزعاج." },
+          { tr: "Bir kargonuz yanlışlıkla bana gelmiş.", ar: "وصلتني شحنتكم بالخطأ." },
+          { tr: "Bir şeye ihtiyacınız olursa haber verin.", ar: "أخبروني إذا احتجتم إلى أي شيء." },
+          { tr: "Komşu olduğumuza memnun oldum.", ar: "سعدت بكوننا جيراناً." }
+        ]
+      },
+      {
+        id: 49, titleAr: "طلب الطعام للتوصيل", titleTr: "Sipariş vermek", icon: "🛵", sceneType: "food_order",
+        sentences: [
+          { tr: "Eve yemek sipariş etmek istiyorum.", ar: "أريد طلب الطعام إلى المنزل." },
+          { tr: "Siparişimi telefonla verebilir miyim?", ar: "هل يمكنني تقديم طلبي عبر الهاتف؟" },
+          { tr: "Menüdeki bu yemeği istiyorum.", ar: "أريد هذا الطبق الموجود في القائمة." },
+          { tr: "Soğan koymayın, lütfen.", ar: "لا تضعوا البصل، من فضلكم." },
+          { tr: "Acısız hazırlayabilir misiniz?", ar: "هل يمكنكم تحضيره من دون فلفل حار؟" },
+          { tr: "Siparişim ne zaman gelir?", ar: "متى يصل طلبي؟" },
+          { tr: "Adresimi tekrar vereyim.", ar: "دعني أعطيكم عنواني مرة أخرى." },
+          { tr: "Siparişimin içeceği eksik.", ar: "المشروب ناقص من طلبي." },
+          { tr: "Yanlış yemek göndermişsiniz.", ar: "لقد أرسلتم طبقاً خاطئاً." },
+          { tr: "Ödemeyi kapıda yapacağım.", ar: "سأدفع عند وصول الطلب." }
+        ]
+      },
+      {
+        id: 50, titleAr: "مواقف الطوارئ", titleTr: "Acil Durumda", icon: "🚨", sceneType: "emergency",
+        sentences: [
+          { tr: "Yardıma ihtiyacım var!", ar: "أحتاج إلى المساعدة!" },
+          { tr: "Ambulans çağırır mısınız?", ar: "هل يمكنكم طلب سيارة إسعاف؟" },
+          { tr: "Bir kaza oldu.", ar: "وقع حادث." },
+          { tr: "Birisi yaralandı.", ar: "هناك شخص مصاب." },
+          { tr: "Kendimi iyi hissetmiyorum.", ar: "لا أشعر أنني بخير." },
+          { tr: "Lütfen sakin olun.", ar: "من فضلك اهدأ." },
+          { tr: "En yakın hastane nerede?", ar: "أين أقرب مستشفى؟" },
+          { tr: "Yangın var, itfaiyeyi arayın!", ar: "يوجد حريق، اتصلوا بالإطفاء!" },
+          { tr: "Telefonumu kaybettim, telefonunuzu kullanabilir miyim?", ar: "فقدت هاتفي، هل يمكنني استخدام هاتفكم؟" },
+          { tr: "Lütfen benimle kalın.", ar: "من فضلك ابقَ معي." }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // CUSTOM ILLUSTRATED SVG SCENES FOR ACTIONS & SENTENCES
+    // =========================================================================
+    function renderSentenceSceneSVG(topic, sentenceIndex, sentenceObj) {
+      const idx = Number(sentenceIndex) || 0;
+      const sceneKey = topic ? topic.sceneType : 'restaurant';
+      const fallbackIcon = topic ? topic.icon : '💬';
+      const trLower = ((sentenceObj && sentenceObj.tr) || '').toLowerCase();
+
+      if (trLower.includes('kart') || trLower.includes('ödeme') || trLower.includes('hesap')) {
+        return `
+          <svg viewBox="0 0 220 140" class="w-full h-full">
+            <rect x="20" y="18" width="180" height="104" rx="16" fill="#2d1b36" stroke="#e2c091" stroke-width="2"/>
+            <circle cx="62" cy="54" r="14" fill="#e2c091"/>
+            <path d="M40 96 C40 76, 84 76, 84 96 Z" fill="#ebd2ae"/>
+            <rect x="104" y="42" width="76" height="48" rx="8" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+            <rect x="104" y="54" width="76" height="9" fill="#065f46"/>
+            <rect x="114" y="72" width="24" height="8" rx="2" fill="#fef3c7"/>
+            <path d="M160 74 Q168 68 174 74" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path d="M156 79 Q168 70 178 79" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      if (sceneKey === 'restaurant' || sceneKey === 'food_order') {
+        const isDrinkOrSalad = trLower.includes('salata') || trLower.includes('içecek') || trLower.includes('su');
+        return `
+          <svg viewBox="0 0 220 140" class="w-full h-full">
+            <rect x="16" y="16" width="188" height="108" rx="16" fill="#2d1b36" stroke="#e2c091" stroke-width="1.8"/>
+            <circle cx="56" cy="48" r="13" fill="#e2c091"/>
+            <path d="M36 86 C36 68, 76 68, 76 86 Z" fill="#ebd2ae"/>
+            <rect x="26" y="88" width="168" height="24" rx="6" fill="#5c3c69" stroke="#e2c091" stroke-width="1.5"/>
+            <ellipse cx="122" cy="84" rx="34" ry="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+            <ellipse cx="122" cy="84" rx="22" ry="6.5" fill="${isDrinkOrSalad ? '#22c55e' : '#f59e0b'}"/>
+            <rect x="164" y="64" width="14" height="22" rx="4" fill="#38bdf8" opacity="0.85"/>
+            <text x="192" y="42" text-anchor="middle" font-size="20">${fallbackIcon}</text>
+          </svg>
+        `;
+      }
+
+      if (sceneKey === 'cafe') {
+        return `
+          <svg viewBox="0 0 220 140" class="w-full h-full">
+            <rect x="16" y="16" width="188" height="108" rx="16" fill="#2d1b36" stroke="#e2c091" stroke-width="1.8"/>
+            <circle cx="56" cy="50" r="13" fill="#e2c091"/>
+            <path d="M36 88 C36 70, 76 70, 76 88 Z" fill="#ebd2ae"/>
+            <ellipse cx="126" cy="94" rx="34" ry="8" fill="#ebd2ae"/>
+            <path d="M102 64 H150 V86 C150 94, 102 94, 102 86 Z" fill="#ffffff"/>
+            <ellipse cx="126" cy="64" rx="24" ry="5" fill="#451a03"/>
+            <path d="M150 69 C161 69, 161 83, 150 83" stroke="#ffffff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <path d="M116 52 Q112 44 117 38" stroke="#e2c091" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M132 52 Q128 44 133 38" stroke="#e2c091" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      if (sceneKey === 'market' || sceneKey === 'supermarket' || sceneKey === 'bakery') {
+        return `
+          <svg viewBox="0 0 220 140" class="w-full h-full">
+            <rect x="16" y="16" width="188" height="108" rx="16" fill="#2d1b36" stroke="#e2c091" stroke-width="1.8"/>
+            <circle cx="54" cy="52" r="13" fill="#e2c091"/>
+            <path d="M34 92 C34 73, 74 73, 74 92 Z" fill="#ebd2ae"/>
+            <path d="M96 66 H166 L158 98 H104 Z" fill="#e2c091" stroke="#24142b" stroke-width="2"/>
+            <circle cx="114" cy="58" r="10" fill="#ef4444"/>
+            <circle cx="133" cy="56" r="10" fill="#22c55e"/>
+            <circle cx="151" cy="59" r="9" fill="#f59e0b"/>
+            <circle cx="114" cy="107" r="6" fill="#ffffff"/>
+            <circle cx="148" cy="107" r="6" fill="#ffffff"/>
+          </svg>
+        `;
+      }
+
+      const accentColors = ['#e2c091', '#34d399', '#38bdf8', '#f472b6', '#fbbf24'];
+      const accent = accentColors[idx % accentColors.length];
+      return `
+        <svg viewBox="0 0 220 140" class="w-full h-full">
+          <rect x="16" y="16" width="188" height="108" rx="16" fill="#2d1b36" stroke="#e2c091" stroke-width="1.8"/>
+          <circle cx="56" cy="52" r="13" fill="#e2c091"/>
+          <path d="M36 92 C36 73, 76 73, 76 92 Z" fill="#ebd2ae"/>
+          <rect x="98" y="36" width="90" height="68" rx="14" fill="#432a4d" stroke="${accent}" stroke-width="2"/>
+          <text x="143" y="79" text-anchor="middle" font-size="34">${fallbackIcon}</text>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // APPLICATION STATE & STORAGE
+    // =========================================================================
+    let currentSession = null;
+    let currentView = 'home';
+    let currentTopicId = null;
+    let currentSentenceIndex = 0;
+    let filteredTopics = [...TOPICS_DATA];
+
+    let userProgress = {
+      crowns: 0,
+      completedSentences: {},
+      completedTopics: []
+    };
+
+    function getDeviceId() {
+      try {
+        let devId = localStorage.getItem(DEVICE_STORAGE_KEY);
+        if (!devId) {
+          devId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem(DEVICE_STORAGE_KEY, devId);
+        }
+        return devId;
+      } catch (_) {
+        return 'dev_fallback_' + Math.random().toString(36).slice(2, 10);
+      }
+    }
+
+    function sanitizeEmail(email) {
+      return String(email || '').trim().toLowerCase();
+    }
+
+    function emailToFirebaseKey(email) {
+      return sanitizeEmail(email).replace(/[^a-z0-9]/g, '_');
+    }
+
+    function getUserStorageKey(email) {
+      return STORAGE_KEY_PREFIX + emailToFirebaseKey(email || (currentSession && currentSession.email) || 'guest');
+    }
+
+    function loadProgress(email) {
+      const key = getUserStorageKey(email);
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          userProgress = {
+            crowns: Number(parsed.crowns) || 0,
+            completedSentences: (parsed.completedSentences && typeof parsed.completedSentences === 'object') ? parsed.completedSentences : {},
+            completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : []
+          };
+          return;
+        }
+      } catch (_) {}
+      userProgress = { crowns: 0, completedSentences: {}, completedTopics: [] };
+    }
+
+    function saveProgress() {
+      if (!currentSession || !currentSession.email) return;
+      const key = getUserStorageKey(currentSession.email);
+      try {
+        localStorage.setItem(key, JSON.stringify(userProgress));
+      } catch (_) {}
+      syncProgressToFirebase(currentSession.email, userProgress);
+    }
+
+    // =========================================================================
+    // GOOGLE SHEETS MULTI-ENDPOINT EMAIL LOADER
+    // =========================================================================
+    function extractEmailsFromRawText(rawText) {
+      const found = new Set();
+      if (!rawText || typeof rawText !== 'string') return found;
+
+      const jsonStart = rawText.indexOf('{');
+      const jsonEnd = rawText.lastIndexOf('}');
+      if (rawText.includes('google.visualization.Query.setResponse') && jsonStart !== -1 && jsonEnd > jsonStart) {
+        try {
+          const parsed = JSON.parse(rawText.slice(jsonStart, jsonEnd + 1));
+          const rows = (parsed && parsed.table && Array.isArray(parsed.table.rows)) ? parsed.table.rows : [];
+          for (const row of rows) {
+            if (!row || !Array.isArray(row.c)) continue;
+            for (const cell of row.c) {
+              if (!cell || cell.v === null || cell.v === undefined) continue;
+              const matches = String(cell.v).match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+              matches.forEach(m => found.add(sanitizeEmail(m)));
+            }
+          }
+          if (found.size > 0) return found;
+        } catch (_) {}
+      }
+
+      const matches = rawText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+      for (const item of matches) {
+        const clean = sanitizeEmail(item.replace(/^["'\s]+|["'\s]+$/g, ''));
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) {
+          found.add(clean);
+        }
+      }
+      return found;
+    }
+
+    async function fetchUrlTextSafe(url, timeoutMs = 5500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { method: 'GET', cache: 'no-store', signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const text = await res.text();
+        const trimmed = (text || '').trim();
+        if (!trimmed || trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html')) {
+          return null;
+        }
+        return text;
+      } catch (_) {
+        clearTimeout(timer);
+        return null;
+      }
+    }
+
+    async function fetchAllowedEmailsFromSheet() {
+      const bust = `cb=${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const csvExportUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&${bust}`;
+      const csvGid0Url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0&${bust}`;
+      const gvizCsvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&${bust}`;
+      const gvizJsonUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&${bust}`;
+
+      const directUrls = [csvExportUrl, gvizCsvUrl, gvizJsonUrl, csvGid0Url];
+      for (const u of directUrls) {
+        const raw = await fetchUrlTextSafe(u, 5000);
+        if (raw) {
+          const emails = extractEmailsFromRawText(raw);
+          if (emails.size > 0) return emails;
+        }
+      }
+
+      const encodedCsv = encodeURIComponent(csvExportUrl);
+      const proxyUrls = [
+        `https://api.allorigins.win/raw?url=${encodedCsv}`,
+        `https://corsproxy.io/?${encodedCsv}`
+      ];
+
+      for (const pUrl of proxyUrls) {
+        const raw = await fetchUrlTextSafe(pUrl, 6000);
+        if (raw) {
+          const emails = extractEmailsFromRawText(raw);
+          if (emails.size > 0) return emails;
+        }
+      }
+
+      return null;
+    }
+
+    // =========================================================================
+    // FIREBASE REALTIME DATABASE HELPERS (SINGLE-DEVICE LOCK & PROGRESS)
+    // =========================================================================
+    async function fbGet(path) {
+      try {
+        const url = `${RTDB_BASE_URL}/${path}.json?t=${Date.now()}`;
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) return { ok: false, data: null };
+        const data = await res.json();
+        return { ok: true, data };
+      } catch (_) {
+        return { ok: false, data: null };
+      }
+    }
+
+    async function fbPatch(path, payload) {
+      try {
+        const url = `${RTDB_BASE_URL}/${path}.json`;
+        const res = await fetch(url, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function syncProgressToFirebase(email, progressObj) {
+      const cleanEmail = sanitizeEmail(email);
+      if (!cleanEmail) return;
+      const key = emailToFirebaseKey(cleanEmail);
+      const completedCount = Object.keys(progressObj.completedSentences || {}).length;
+      const completedTopicsCount = Array.isArray(progressObj.completedTopics) ? progressObj.completedTopics.length : 0;
+
+      await fbPatch(`users/${key}`, {
+        email: cleanEmail,
+        crowns: Number(progressObj.crowns) || 0,
+        completedSentencesCount: completedCount,
+        completedTopicsCount: completedTopicsCount,
+        progressData: {
+          crowns: Number(progressObj.crowns) || 0,
+          completedSentences: progressObj.completedSentences || {},
+          completedTopics: progressObj.completedTopics || []
+        },
+        lastActiveAt: Date.now()
+      });
+    }
+
+    async function pullProgressFromFirebase(email) {
+      const cleanEmail = sanitizeEmail(email);
+      if (!cleanEmail) return;
+      const key = emailToFirebaseKey(cleanEmail);
+      const resp = await fbGet(`users/${key}`);
+      if (!resp.ok || !resp.data) return;
+
+      const remote = resp.data;
+      const remoteProg = remote.progressData || {};
+      const remoteCrowns = Number(remoteProg.crowns ?? remote.crowns ?? 0);
+      const remoteSentences = (remoteProg.completedSentences && typeof remoteProg.completedSentences === 'object')
+        ? remoteProg.completedSentences
+        : {};
+      const remoteTopics = Array.isArray(remoteProg.completedTopics) ? remoteProg.completedTopics : [];
+
+      const localCount = Object.keys(userProgress.completedSentences || {}).length;
+      const remoteCount = Object.keys(remoteSentences).length;
+
+      if (remoteCrowns > userProgress.crowns || remoteCount > localCount) {
+        userProgress = {
+          crowns: Math.max(userProgress.crowns, remoteCrowns),
+          completedSentences: Object.assign({}, remoteSentences, userProgress.completedSentences),
+          completedTopics: Array.from(new Set([...(userProgress.completedTopics || []), ...remoteTopics]))
+        };
+        try {
+          localStorage.setItem(getUserStorageKey(cleanEmail), JSON.stringify(userProgress));
+        } catch (_) {}
+      }
+    }
+
+    // =========================================================================
+    // EXCLUSIVE LOGIN & SINGLE-DEVICE LOCK FLOW
+    // =========================================================================
+    function setLoginLoading(isLoading) {
+      const btn = document.getElementById('btn-login-submit');
+      const text = document.getElementById('login-btn-text');
+      const spinner = document.getElementById('login-btn-spinner');
+      if (btn) btn.disabled = Boolean(isLoading);
+      if (text) text.textContent = isLoading ? 'جاري التحقق...' : 'دخول إلى القاموس';
+      if (spinner) spinner.classList.toggle('hidden', !isLoading);
+    }
+
+    function setLoginError(msg) {
+      const box = document.getElementById('login-error-box');
+      if (!box) return;
+      if (msg) {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      } else {
+        box.textContent = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    function openSessionForUser(email, isMasterAdmin, deviceId) {
+      const cleanEmail = sanitizeEmail(email);
+      currentSession = {
+        email: cleanEmail,
+        isMasterAdmin: Boolean(isMasterAdmin),
+        deviceId: deviceId || getDeviceId(),
+        loggedInAt: Date.now()
+      };
+
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentSession));
+      } catch (_) {}
+
+      loadProgress(cleanEmail);
+      updateAdminSectionVisibility();
+
+      const modal = document.getElementById('login-gate-modal');
+      if (modal) modal.classList.add('hidden');
+
+      const logoutBtn = document.getElementById('btn-header-logout');
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
+
+      updateCrownUI();
+      updateProfileUI();
+      renderTopicsGrid();
+
+      pullProgressFromFirebase(cleanEmail).then(() => {
+        updateCrownUI();
+        updateProfileUI();
+        if (currentView === 'practice') {
+          renderCurrentSentence();
+        }
+      });
+    }
+
+    async function handleExclusiveLogin(event) {
+      if (event) event.preventDefault();
+      setLoginError('');
+
+      const input = document.getElementById('login-email-input');
+      const email = sanitizeEmail(input ? input.value : '');
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        setLoginError('يرجى إدخال بريد إلكتروني صحيح.');
+        return;
+      }
+
+      setLoginLoading(true);
+      const deviceId = getDeviceId();
+
+      try {
+        if (email === MASTER_ADMIN_EMAIL) {
+          openSessionForUser(email, true, deviceId);
+          await fbPatch(`users/${emailToFirebaseKey(email)}`, {
+            email: email,
+            role: 'admin',
+            lastAdminLoginAt: Date.now()
+          });
+          setLoginLoading(false);
+          return;
+        }
+
+        const allowedEmails = await fetchAllowedEmailsFromSheet();
+        if (!allowedEmails) {
+          setLoginLoading(false);
+          setLoginError('تعذر جلب قائمة الإيميلات من ملف Google Sheets حالياً. تأكد من أن الملف مشارك كـ "أي شخص لديه الرابط - عارض" وأن الاتصال بالإنترنت يعمل، ثم أعد المحاولة.');
+          return;
+        }
+
+        if (!allowedEmails.has(email)) {
+          setLoginLoading(false);
+          setLoginError('هذا البريد الإلكتروني غير مضاف في قائمة المشتركات المسموح لها بالدخول.');
+          return;
+        }
+
+        const userKey = emailToFirebaseKey(email);
+        const existingResp = await fbGet(`users/${userKey}`);
+        const existingData = existingResp.ok ? existingResp.data : null;
+
+        if (existingData && existingData.activeDevice && existingData.activeDevice !== deviceId) {
+          setLoginLoading(false);
+          setLoginError('هذا الحساب مسجّل ومفتوح على جهاز آخر بالفعل. يُسمح بالدخول من جهاز واحد فقط.');
+          return;
+        }
+
+        await fbPatch(`users/${userKey}`, {
+          email: email,
+          activeDevice: deviceId,
+          deviceLockedAt: (existingData && existingData.deviceLockedAt) ? existingData.deviceLockedAt : Date.now(),
+          lastLoginAt: Date.now()
+        });
+
+        openSessionForUser(email, false, deviceId);
+        setLoginLoading(false);
+      } catch (_) {
+        setLoginLoading(false);
+        setLoginError('حدث خطأ مؤقت أثناء التحقق من الحساب. يرجى المحاولة مرة أخرى.');
+      }
+    }
+
+    async function logoutExclusiveSession() {
+      try {
+        if (currentSession && currentSession.email && !currentSession.isMasterAdmin) {
+          const userKey = emailToFirebaseKey(currentSession.email);
+          const resp = await fbGet(`users/${userKey}`);
+          if (resp.ok && resp.data && resp.data.activeDevice === currentSession.deviceId) {
+            await fbPatch(`users/${userKey}`, {
+              activeDevice: null,
+              lastLogoutAt: Date.now()
+            });
+          }
+        }
+      } catch (_) {}
+
+      currentSession = null;
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (_) {}
+
+      const logoutBtn = document.getElementById('btn-header-logout');
+      if (logoutBtn) logoutBtn.classList.add('hidden');
+
+      const adminSec = document.getElementById('admin-subscribers-section');
+      if (adminSec) adminSec.classList.add('hidden');
+
+      const modal = document.getElementById('login-gate-modal');
+      if (modal) modal.classList.remove('hidden');
+
+      const input = document.getElementById('login-email-input');
+      if (input) input.value = '';
+      setLoginError('');
+      setLoginLoading(false);
+      navigateTo('home');
+    }
+
+    async function restoreSessionOnLoad() {
+      setLoginLoading(false);
+      setLoginError('');
+
+      let savedSession = null;
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (raw) savedSession = JSON.parse(raw);
+      } catch (_) {}
+
+      if (!savedSession || !savedSession.email) return;
+
+      const email = sanitizeEmail(savedSession.email);
+      const deviceId = getDeviceId();
+
+      if (email === MASTER_ADMIN_EMAIL || savedSession.isMasterAdmin) {
+        openSessionForUser(email, true, deviceId);
+        return;
+      }
+
+      try {
+        const userKey = emailToFirebaseKey(email);
+        const resp = await fbGet(`users/${userKey}`);
+        if (resp.ok && resp.data && resp.data.activeDevice && resp.data.activeDevice !== deviceId) {
+          logoutExclusiveSession();
+          setLoginError('تم فتح هذا الحساب من جهاز آخر، لذلك تم تسجيل الخروج من هذا الجهاز.');
+          return;
+        }
+        openSessionForUser(email, false, deviceId);
+      } catch (_) {
+        openSessionForUser(email, false, deviceId);
+      }
+    }
+
+    // =========================================================================
+    // ADMIN SUBSCRIBERS MONITOR (EXCLUSIVE TO paradise.aaie@gmail.com)
+    // =========================================================================
+    function updateAdminSectionVisibility() {
+      const section = document.getElementById('admin-subscribers-section');
+      if (!section) return;
+      const isAdmin = Boolean(currentSession && sanitizeEmail(currentSession.email) === MASTER_ADMIN_EMAIL);
+      section.classList.toggle('hidden', !isAdmin);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadSubscribersProgress(forceRefresh) {
+      if (!currentSession || sanitizeEmail(currentSession.email) !== MASTER_ADMIN_EMAIL) return;
+
+      const icon = document.getElementById('refresh-subscribers-icon');
+      const statusMsg = document.getElementById('subscribers-status-msg');
+      const listEl = document.getElementById('subscribers-list');
+
+      if (icon) icon.classList.add('fa-spin');
+      if (statusMsg) {
+        statusMsg.classList.remove('hidden');
+        statusMsg.textContent = 'جاري تحميل بيانات المشتركات من قاعدة البيانات...';
+      }
+
+      try {
+        const [sheetEmails, fbResp] = await Promise.all([
+          forceRefresh ? fetchAllowedEmailsFromSheet() : Promise.resolve(null),
+          fbGet('users')
+        ]);
+
+        const usersMap = (fbResp.ok && fbResp.data && typeof fbResp.data === 'object') ? fbResp.data : {};
+        const entries = [];
+
+        for (const [, userObj] of Object.entries(usersMap)) {
+          if (!userObj || !userObj.email) continue;
+          const uEmail = sanitizeEmail(userObj.email);
+          if (uEmail === MASTER_ADMIN_EMAIL) continue;
+
+          const prog = userObj.progressData || {};
+          const crowns = Number(prog.crowns ?? userObj.crowns ?? 0);
+          const sentencesCount = Number(
+            userObj.completedSentencesCount ??
+            (prog.completedSentences ? Object.keys(prog.completedSentences).length : 0)
+          );
+          const topicsCount = Number(
+            userObj.completedTopicsCount ??
+            (Array.isArray(prog.completedTopics) ? prog.completedTopics.length : 0)
+          );
+          const hasDevice = Boolean(userObj.activeDevice);
+          const lastActive = userObj.lastActiveAt || userObj.lastLoginAt || 0;
+
+          entries.push({
+            email: uEmail,
+            crowns,
+            sentencesCount,
+            topicsCount,
+            hasDevice,
+            lastActive,
+            inSheet: sheetEmails ? sheetEmails.has(uEmail) : true
+          });
+        }
+
+        if (sheetEmails) {
+          const existingSet = new Set(entries.map(e => e.email));
+          for (const sEmail of sheetEmails) {
+            if (sEmail !== MASTER_ADMIN_EMAIL && !existingSet.has(sEmail)) {
+              entries.push({
+                email: sEmail,
+                crowns: 0,
+                sentencesCount: 0,
+                topicsCount: 0,
+                hasDevice: false,
+                lastActive: 0,
+                inSheet: true
+              });
+            }
+          }
+        }
+
+        entries.sort((a, b) => b.crowns - a.crowns || b.sentencesCount - a.sentencesCount);
+
+        if (entries.length === 0) {
+          if (statusMsg) {
+            statusMsg.textContent = sheetEmails === null
+              ? 'تعذر الوصول إلى ملف الشيت حالياً ولا توجد بيانات مشتركات مسجلة بعد في قاعدة البيانات.'
+              : 'لا توجد مشتركات مسجلات في القائمة حالياً.';
+          }
+          if (listEl) listEl.classList.add('hidden');
+        } else {
+          if (statusMsg) statusMsg.classList.add('hidden');
+          if (listEl) {
+            listEl.classList.remove('hidden');
+            listEl.innerHTML = entries.map(item => {
+              const lastDateText = item.lastActive
+                ? new Date(item.lastActive).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })
+                : 'لم يدخل بعد';
+              return `
+                <div class="bg-plum-950/80 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="font-turkish text-xs font-bold text-white truncate" dir="ltr">${escapeHtml(item.email)}</div>
+                    <div class="text-[11px] text-white/60 mt-1 flex flex-wrap items-center gap-2">
+                      <span>💬 ${item.sentencesCount}/500</span>
+                      <span>📚 ${item.topicsCount}/50</span>
+                      <span>🕒 ${lastDateText}</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col items-end shrink-0 gap-1">
+                    <span class="font-turkish text-xs font-extrabold text-champagne-400 bg-plum-800 px-2.5 py-0.5 rounded-full border border-champagne-400/30">
+                      👑 ${item.crowns}
+                    </span>
+                    <span class="text-[10px] font-bold ${item.hasDevice ? 'text-emerald-300' : 'text-white/45'}">
+                      ${item.hasDevice ? 'جهاز نشط' : 'غير متصل'}
+                    </span>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+      } catch (_) {
+        if (statusMsg) {
+          statusMsg.classList.remove('hidden');
+          statusMsg.textContent = 'تعذر تحديث قائمة المشتركات الآن. أعد المحاولة.';
+        }
+      } finally {
+        if (icon) icon.classList.remove('fa-spin');
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION & UI RENDERING
+    // =========================================================================
+    function navigateTo(viewName) {
+      currentView = viewName;
+      stopSpeech();
+
+      const homeSec = document.getElementById('screen-home');
+      const practiceSec = document.getElementById('screen-practice');
+      const profileSec = document.getElementById('screen-profile');
+
+      const navHome = document.getElementById('nav-home');
+      const navProfile = document.getElementById('nav-profile');
+
+      homeSec.classList.add('hidden');
+      practiceSec.classList.add('hidden');
+      practiceSec.classList.remove('flex');
+      profileSec.classList.add('hidden');
+
+      navHome.classList.remove('text-champagne-400');
+      navHome.classList.add('text-white/50');
+      navProfile.classList.remove('text-champagne-400');
+      navProfile.classList.add('text-white/50');
+
+      if (viewName === 'home') {
+        homeSec.classList.remove('hidden');
+        navHome.classList.add('text-champagne-400');
+        navHome.classList.remove('text-white/50');
+        renderTopicsGrid();
+      } else if (viewName === 'practice') {
+        practiceSec.classList.remove('hidden');
+        practiceSec.classList.add('flex');
+        navHome.classList.add('text-champagne-400');
+        navHome.classList.remove('text-white/50');
+        renderCurrentSentence();
+      } else if (viewName === 'profile') {
+        profileSec.classList.remove('hidden');
+        navProfile.classList.add('text-champagne-400');
+        navProfile.classList.remove('text-white/50');
+        updateProfileUI();
+      }
+
+      const mainEl = document.getElementById('main-content');
+      if (mainEl) mainEl.scrollTop = 0;
+    }
+
+    function filterTopics(query) {
+      const q = (query || '').trim().toLowerCase();
+      if (!q) {
+        filteredTopics = [...TOPICS_DATA];
+      } else {
+        filteredTopics = TOPICS_DATA.filter(t =>
+          t.titleAr.toLowerCase().includes(q) ||
+          t.titleTr.toLowerCase().includes(q) ||
+          String(t.id) === q
+        );
+      }
+      renderTopicsGrid();
+    }
+
+    function renderTopicsGrid() {
+      const grid = document.getElementById('topics-grid');
+      const emptyState = document.getElementById('no-topics-found');
+      if (!grid) return;
+
+      if (filteredTopics.length === 0) {
+        grid.innerHTML = '';
+        if (emptyState) emptyState.classList.remove('hidden');
+        return;
+      }
+
+      if (emptyState) emptyState.classList.add('hidden');
+
+      grid.innerHTML = filteredTopics.map(topic => {
+        let masteredInTopic = 0;
+        for (let i = 0; i < topic.sentences.length; i++) {
+          if (userProgress.completedSentences[`${topic.id}_${i}`]) {
+            masteredInTopic++;
+          }
+        }
+        const isCompleted = masteredInTopic === topic.sentences.length;
+
+        return `
+          <button
+            type="button"
+            onclick="openTopic(${topic.id})"
+            class="card-surface rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center text-center relative min-h-[126px] shadow-md cursor-pointer"
+          >
+            ${isCompleted ? `
+              <span class="absolute top-2.5 left-2.5 text-xs bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 px-2 py-0.5 rounded-full font-bold">
+                ✓ مكتمل
+              </span>
+            ` : masteredInTopic > 0 ? `
+              <span class="absolute top-2.5 left-2.5 font-turkish text-[10px] bg-plum-900/80 text-champagne-300 px-2 py-0.5 rounded-full font-bold">
+                ${masteredInTopic}/${topic.sentences.length}
+              </span>
+            ` : ''}
+
+            <span class="text-4xl sm:text-[42px] mb-2 leading-none select-none">${topic.icon}</span>
+            <div class="text-sm sm:text-[15px] font-bold text-white leading-snug">${escapeHtml(topic.titleAr)}</div>
+            <div class="font-turkish text-xs font-semibold text-champagne-400/90 mt-1">${escapeHtml(topic.titleTr)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openTopic(topicId) {
+      const topic = TOPICS_DATA.find(t => t.id === topicId);
+      if (!topic) return;
+
+      currentTopicId = topic.id;
+      let firstUnfinished = 0;
+      for (let i = 0; i < topic.sentences.length; i++) {
+        if (!userProgress.completedSentences[`${topic.id}_${i}`]) {
+          firstUnfinished = i;
+          break;
+        }
+      }
+      currentSentenceIndex = firstUnfinished;
+      navigateTo('practice');
+    }
+
+    function renderCurrentSentence() {
+      const topic = TOPICS_DATA.find(t => t.id === currentTopicId) || TOPICS_DATA[0];
+      const sentence = topic.sentences[currentSentenceIndex] || topic.sentences[0];
+      const total = topic.sentences.length;
+
+      document.getElementById('practice-topic-title').textContent = topic.titleAr;
+      document.getElementById('practice-topic-tr').textContent = topic.titleTr;
+      document.getElementById('progress-text').textContent = `${currentSentenceIndex + 1}/${total}`;
+      document.getElementById('progress-bar-fill').style.width = `${((currentSentenceIndex + 1) / total) * 100}%`;
+
+      document.getElementById('sentence-index-badge').textContent = `#${currentSentenceIndex + 1}`;
+      document.getElementById('turkish-sentence').textContent = sentence.tr;
+      document.getElementById('arabic-sentence').textContent = sentence.ar;
+
+      const sceneBox = document.getElementById('scene-illustration-box');
+      if (sceneBox) {
+        sceneBox.innerHTML = renderSentenceSceneSVG(topic, currentSentenceIndex, sentence);
+      }
+
+      const key = `${topic.id}_${currentSentenceIndex}`;
+      const badge = document.getElementById('sentence-mastered-badge');
+      if (badge) {
+        badge.classList.toggle('hidden', !Boolean(userProgress.completedSentences[key]));
+        badge.classList.toggle('flex', Boolean(userProgress.completedSentences[key]));
+      }
+
+      const feedback = document.getElementById('speech-feedback');
+      if (feedback) {
+        feedback.classList.add('hidden');
+        feedback.textContent = '';
+      }
+
+      const overlay = document.getElementById('success-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // CROWN REWARD & PROGRESSION
+    // =========================================================================
+    function awardCrownForCurrentSentence(showCelebrationOverlay) {
+      const topic = TOPICS_DATA.find(t => t.id === currentTopicId);
+      if (!topic) return false;
+
+      const key = `${topic.id}_${currentSentenceIndex}`;
+      const isNew = !userProgress.completedSentences[key];
+
+      userProgress.crowns = (Number(userProgress.crowns) || 0) + 1;
+      userProgress.completedSentences[key] = true;
+
+      const allDone = topic.sentences.every((_, idx) => Boolean(userProgress.completedSentences[`${topic.id}_${idx}`]));
+      if (allDone && !userProgress.completedTopics.includes(topic.id)) {
+        userProgress.completedTopics.push(topic.id);
+      }
+
+      saveProgress();
+      updateCrownUI(true);
+      updateProfileUI();
+
+      if (showCelebrationOverlay) {
+        const overlay = document.getElementById('success-overlay');
+        if (overlay) overlay.classList.remove('hidden');
+      }
+
+      return isNew;
+    }
+
+    function completeAndNextSentence() {
+      stopSpeech();
+      awardCrownForCurrentSentence(false);
+
+      const topic = TOPICS_DATA.find(t => t.id === currentTopicId) || TOPICS_DATA[0];
+      if (currentSentenceIndex < topic.sentences.length - 1) {
+        currentSentenceIndex++;
+        renderCurrentSentence();
+      } else {
+        showTopicCompleteModal(topic);
+      }
+    }
+
+    function updateCrownUI(animateGain) {
+      const countEl = document.getElementById('crown-count');
+      const pillEl = document.getElementById('crown-pill');
+      const toastEl = document.getElementById('crown-delta-toast');
+
+      if (countEl) countEl.textContent = String(userProgress.crowns || 0);
+
+      if (animateGain) {
+        if (pillEl) {
+          pillEl.classList.add('scale-110');
+          setTimeout(() => pillEl.classList.remove('scale-110'), 240);
+        }
+        if (toastEl) {
+          toastEl.classList.remove('hidden');
+          setTimeout(() => toastEl.classList.add('hidden'), 1100);
+        }
+      }
+    }
+
+    function updateProfileUI() {
+      const totalSentences = TOPICS_DATA.reduce((acc, t) => acc + t.sentences.length, 0);
+      const completedCount = Object.keys(userProgress.completedSentences || {}).length;
+      const completedTopicsCount = Array.isArray(userProgress.completedTopics) ? userProgress.completedTopics.length : 0;
+
+      const emailEl = document.getElementById('profile-active-email');
+      if (emailEl) {
+        emailEl.textContent = currentSession && currentSession.email ? currentSession.email : '';
+      }
+
+      const crownsEl = document.getElementById('profile-crowns');
+      const sentEl = document.getElementById('profile-sentences');
+      const topicsEl = document.getElementById('profile-topics');
+      const barEl = document.getElementById('profile-progress-bar');
+      const rankEl = document.getElementById('learner-rank-badge');
+
+      if (crownsEl) crownsEl.textContent = String(userProgress.crowns || 0);
+      if (sentEl) sentEl.textContent = `${completedCount} / ${totalSentences}`;
+      if (topicsEl) topicsEl.textContent = `${completedTopicsCount} / ${TOPICS_DATA.length}`;
+      if (barEl) barEl.style.width = `${Math.min(100, Math.round((completedTopicsCount / TOPICS_DATA.length) * 100))}%`;
+
+      if (rankEl) {
+        const c = userProgress.crowns || 0;
+        if (c >= 250) rankEl.textContent = 'سلطان الجمل التركية 👑';
+        else if (c >= 100) rankEl.textContent = 'متقن متقدم 🌟';
+        else if (c >= 30) rankEl.textContent = 'متعلم نشط 🔥';
+        else rankEl.textContent = 'مبتدئ طموح 🌱';
+      }
+    }
+
+    function showTopicCompleteModal(topic) {
+      const modal = document.getElementById('topic-complete-modal');
+      if (!modal) return;
+      document.getElementById('modal-topic-name').textContent = `أنهيت جمل موضوع: ${topic.titleAr}`;
+      document.getElementById('modal-crowns').textContent = `👑 ${userProgress.crowns || 0}`;
+      document.getElementById('modal-topic-score').textContent = `${topic.sentences.length} / ${topic.sentences.length}`;
+      modal.classList.remove('hidden');
+    }
+
+    function closeModalAndGoHome() {
+      const modal = document.getElementById('topic-complete-modal');
+      if (modal) modal.classList.add('hidden');
+      navigateTo('home');
+    }
+
+    function restartCurrentTopic() {
+      const modal = document.getElementById('topic-complete-modal');
+      if (modal) modal.classList.add('hidden');
+      currentSentenceIndex = 0;
+      renderCurrentSentence();
+    }
+
+    function toggleResetConfirm(show) {
+      const box = document.getElementById('reset-confirm-box');
+      if (box) box.classList.toggle('hidden', !show);
+    }
+
+    function resetAllProgress() {
+      userProgress = { crowns: 0, completedSentences: {}, completedTopics: [] };
+      saveProgress();
+      updateCrownUI();
+      updateProfileUI();
+      renderTopicsGrid();
+      toggleResetConfirm(false);
+    }
+
+    // =========================================================================
+    // TURKISH SPEECH SYNTHESIS (NORMAL & DISTINCT SLOW MODE)
+    // =========================================================================
+    let isSpeaking = false;
+    let slowSpeechTimer = null;
+
+    function stopSpeech() {
+      isSpeaking = false;
+      if (slowSpeechTimer) {
+        clearTimeout(slowSpeechTimer);
+        slowSpeechTimer = null;
+      }
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+
+      const btnListen = document.getElementById('btn-listen');
+      const btnSlow = document.getElementById('btn-listen-slow');
+      if (btnListen) btnListen.classList.remove('speaking-pulse');
+      if (btnSlow) btnSlow.classList.remove('speaking-pulse');
+    }
+
+    function speakSingleUtterance(text, rate, onEndCallback) {
+      if (!('speechSynthesis' in window)) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+      try {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'tr-TR';
+        utter.rate = rate;
+        utter.pitch = 1.0;
+
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const trVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
+        if (trVoice) utter.voice = trVoice;
+
+        utter.onend = () => {
+          if (onEndCallback) onEndCallback();
+        };
+        utter.onerror = () => {
+          if (onEndCallback) onEndCallback();
+        };
+
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        if (onEndCallback) onEndCallback();
+      }
+    }
+
+    function speakCurrentSentence(mode) {
+      const topic = TOPICS_DATA.find(t => t.id === currentTopicId) || TOPICS_DATA[0];
+      const sentence = topic.sentences[currentSentenceIndex] || topic.sentences[0];
+      const text = sentence.tr;
+      const isSlow = mode === 'slow';
+
+      stopSpeech();
+      isSpeaking = true;
+
+      const activeBtn = isSlow ? document.getElementById('btn-listen-slow') : document.getElementById('btn-listen');
+      if (activeBtn) activeBtn.classList.add('speaking-pulse');
+
+      if (!isSlow) {
+        speakSingleUtterance(text, 1.0, () => stopSpeech());
+        return;
+      }
+
+      const words = text.split(/\s+/).filter(Boolean);
+      if (words.length <= 1) {
+        speakSingleUtterance(text, 0.55, () => stopSpeech());
+        return;
+      }
+
+      let idx = 0;
+      const speakNextWord = () => {
+        if (!isSpeaking || idx >= words.length) {
+          stopSpeech();
+          return;
+        }
+        const word = words[idx++];
+        speakSingleUtterance(word, 0.58, () => {
+          if (!isSpeaking) return;
+          slowSpeechTimer = setTimeout(speakNextWord, 220);
+        });
+      };
+
+      speakNextWord();
+    }
+
+    // =========================================================================
+    // PRONUNCIATION PRACTICE (SPEECH RECOGNITION)
+    // =========================================================================
+    function normalizeTurkish(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[ç]/g, 'c')
+        .replace(/[ğ]/g, 'g')
+        .replace(/[ıİ]/g, 'i')
+        .replace(/[ö]/g, 'o')
+        .replace(/[ş]/g, 's')
+        .replace(/[ü]/g, 'u')
+        .replace(/[.,!?;:؟،"'()-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function startPronunciationCheck() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const feedbackEl = document.getElementById('speech-feedback');
+      const btnSpeak = document.getElementById('btn-speak');
+      const micLabel = document.getElementById('mic-label');
+
+      const topic = TOPICS_DATA.find(t => t.id === currentTopicId) || TOPICS_DATA[0];
+      const targetSentence = topic.sentences[currentSentenceIndex] || topic.sentences[0];
+
+      if (!SpeechRecognition) {
+        if (feedbackEl) {
+          feedbackEl.className = 'mt-4 w-full rounded-xl py-2.5 px-3 text-xs font-semibold bg-amber-950/80 border border-amber-400/40 text-amber-200';
+          feedbackEl.textContent = 'متصفحك لا يدعم التعرف الصوتي المباشر، يمكنك الاستماع ثم الضغط على "التالي (+1 تاج)".';
+          feedbackEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      stopSpeech();
+
+      try {
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'tr-TR';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 3;
+
+        if (btnSpeak) btnSpeak.classList.add('listening-pulse');
+        if (micLabel) micLabel.textContent = 'جاري الاستماع...';
+        if (feedbackEl) {
+          feedbackEl.className = 'mt-4 w-full rounded-xl py-2 px-3 text-xs font-semibold bg-plum-900/90 border border-champagne-400/40 text-champagne-300';
+          feedbackEl.textContent = 'تحدث الآن باللغة التركية...';
+          feedbackEl.classList.remove('hidden');
+        }
+
+        recognition.onresult = (event) => {
+          const transcripts = [];
+          for (let i = 0; i < event.results.length; i++) {
+            for (let j = 0; j < event.results[i].length; j++) {
+              transcripts.push(event.results[i][j].transcript);
+            }
+          }
+
+          const targetNorm = normalizeTurkish(targetSentence.tr);
+          const targetWords = targetNorm.split(' ').filter(Boolean);
+
+          const isMatch = transcripts.some(raw => {
+            const spokenNorm = normalizeTurkish(raw);
+            if (!spokenNorm) return false;
+            if (spokenNorm.includes(targetNorm) || targetNorm.includes(spokenNorm)) return true;
+            const spokenWords = spokenNorm.split(' ');
+            const matchedCount = targetWords.filter(w => spokenWords.includes(w)).length;
+            return targetWords.length > 0 && (matchedCount / targetWords.length) >= 0.5;
+          });
+
+          if (isMatch) {
+            awardCrownForCurrentSentence(true);
+            setTimeout(() => {
+              const overlay = document.getElementById('success-overlay');
+              if (overlay) overlay.classList.add('hidden');
+              if (currentSentenceIndex < topic.sentences.length - 1) {
+                currentSentenceIndex++;
+                renderCurrentSentence();
+              } else {
+                showTopicCompleteModal(topic);
+              }
+            }, 1250);
+          } else if (feedbackEl) {
+            feedbackEl.className = 'mt-4 w-full rounded-xl py-2.5 px-3 text-xs font-semibold bg-amber-950/80 border border-amber-400/40 text-amber-200';
+            feedbackEl.textContent = `سمعنا: "${transcripts[0] || ''}" — حاول مرة أخرى أو استمع للجملة.`;
+            feedbackEl.classList.remove('hidden');
+          }
+        };
+
+        recognition.onerror = () => {
+          if (feedbackEl) {
+            feedbackEl.className = 'mt-4 w-full rounded-xl py-2.5 px-3 text-xs font-semibold bg-red-950/80 border border-red-400/40 text-red-200';
+            feedbackEl.textContent = 'لم يتم التقاط الصوت بوضوح. تأكد من صلاحية الميكروفون وحاول مجدداً.';
+            feedbackEl.classList.remove('hidden');
+          }
+        };
+
+        recognition.onend = () => {
+          if (btnSpeak) btnSpeak.classList.remove('listening-pulse');
+          if (micLabel) micLabel.textContent = 'انطق الجملة';
+        };
+
+        recognition.start();
+      } catch (_) {
+        if (btnSpeak) btnSpeak.classList.remove('listening-pulse');
+        if (micLabel) micLabel.textContent = 'انطق الجملة';
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTopicsGrid();
+      updateCrownUI();
+      updateProfileUI();
+      restoreSessionOnLoad();
+    });
+  </script>
+</body>
+</html>
