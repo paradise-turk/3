@@ -2245,6 +2245,15 @@ if (sentence.img) {
         overlay.classList.remove('hidden');
       }
     }
+function goToPrevSentence() {
+  if (isTransitioning) return;
+  if (currentSentenceIndex <= 0) return;
+  isTransitioning = true;
+  stopSpeech();
+  currentSentenceIndex--;
+  renderCurrentSentence();
+  isTransitioning = false;
+}
 
     function completeAndNextSentence() {
       if (isTransitioning) return;
