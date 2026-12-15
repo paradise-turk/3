@@ -2237,13 +2237,12 @@ if (sentence.img) {
     let isTransitioning = false;
 
     function awardCrownForCurrentSentence(showOverlay = false) {
-      const key = `${currentTopicId}-${currentSentenceIndex}`;
-      if (!userState.completedSentences.includes(key)) {
-        userState.completedSentences.push(key);
-      }
-      userState.crowns += 1;
-      saveUserState();
-      updateCrownUI(true);
+       const key = `${currentTopicId}-${currentSentenceIndex}`;
+  if (userState.completedSentences.includes(key)) return;
+  userState.completedSentences.push(key);
+  userState.crowns += 1;
+  saveUserState();
+  updateCrownUI(true);
 
       if (showOverlay) {
         const overlay = document.getElementById('success-overlay');
