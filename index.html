@@ -2238,7 +2238,13 @@ if (sentence.img) {
 
     function awardCrownForCurrentSentence(showOverlay = false) {
        const key = `${currentTopicId}-${currentSentenceIndex}`;
-  if (userState.completedSentences.includes(key)) return;
+if (userState.completedSentences.includes(key)) {
+  if (showOverlay) {
+    const overlay = document.getElementById('success-overlay');
+    overlay.classList.remove('hidden');
+  }
+  return;
+}
   userState.completedSentences.push(key);
   userState.crowns += 1;
   saveUserState();
