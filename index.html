@@ -333,12 +333,28 @@
             class="hidden absolute inset-0 bg-emerald-600 rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-2xl border-2 border-emerald-300/60 z-20 animate-pop-in"
           >
             <div class="text-6xl sm:text-7xl mb-3 drop-shadow-md">👑</div>
-            <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-wide">
+            <h3 id="success-crown-line" class="text-2xl sm:text-3xl font-extrabold text-white tracking-wide">
               رائع! +1 تاج
             </h3>
             <p class="text-emerald-100 text-xs sm:text-sm mt-1.5 font-medium">
               نطق ممتاز! أحسنت
             </p>
+            <div class="flex flex-col gap-2 mt-5 w-full">
+  <button
+    type="button"
+    onclick="closeSuccessAndNext()"
+    class="w-full py-3 rounded-xl bg-white text-emerald-700 font-bold"
+  >
+    الجملة التالية →
+  </button>
+  <button
+    type="button"
+    onclick="closeSuccessAndRetry()"
+    class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold border border-white/40"
+  >
+    أعد التدرب
+  </button>
+</div>
           </div>
         </div>
 
