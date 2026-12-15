@@ -2252,25 +2252,46 @@ if (sentence.img) {
     // =========================================================================
     let isTransitioning = false;
 
-    function awardCrownForCurrentSentence(showOverlay = false) {
-       const key = `${currentTopicId}-${currentSentenceIndex}`;
-if (userState.completedSentences.includes(key)) {
-  if (showOverlay) {
-    const overlay = document.getElementById('success-overlay');
-    overlay.classList.remove('hidden');
+   function awardCrownForCurrentSentence(showOverlay = false) {
+  const key = `${currentTopicId}-${currentSentenceIndex}`;
+  if (userState.completedSentences.includes(key)) {
+    if (showOverlay) {
+      const overlay = document.getElementById('success-overlay');
+      overlay.classList.remove('hidden');
+      const crownLine = document.getElementById('success-crown-line');
+      if (crownLine) crownLine.classList.add('hidden');
+    }
+    return;
   }
-  return;
-}
   userState.completedSentences.push(key);
   userState.crowns += 1;
   saveUserState();
   updateCrownUI(true);
+  if (showOverlay) {
+    const overlay = document.getElementById('success-overlay');
+    overlay.classList.remove('hidden');
+    const crownLineNew = document.getElementById('success-crown-line');
+    if (crownLineNew) crownLineNew.classList.remove('hidden');
+  }
+}
 
-      if (showOverlay) {
-        const overlay = document.getElementById('success-overlay');
-        overlay.classList.remove('hidden');
-      }
-    }
+function closeSuccessAndNext() {
+  const overlay = document.getElementById('success-overlay');
+  if (overlay) overlay.classList.add('hidden');
+  const topic = TOPICS_DATA.find(t => t.id === currentTopicId);
+  if (!topic) return;
+  if (currentSentenceIndex < topic.sentences.length - 1) {
+    currentSentenceIndex++;
+    renderCurrentSentence();
+  } else {
+    showTopicCompleteModal(topic);
+  }
+}
+function closeSuccessAndRetry() {
+  const overlay = document.getElementById('success-overlay');
+  if (overlay) overlay.classList.add('hidden');
+  renderCurrentSentence();
+}
 function goToPrevSentence() {
   if (isTransitioning) return;
   if (currentSentenceIndex <= 0) return;
@@ -2666,16 +2687,6 @@ function goToPrevSentence() {
 
           if (evalResult.isPass) {
             awardCrownForCurrentSentence(true);
-            setTimeout(() => {
-              const overlay = document.getElementById('success-overlay');
-              if (overlay) overlay.classList.add('hidden');
-              if (currentSentenceIndex < topic.sentences.length - 1) {
-                currentSentenceIndex++;
-                renderCurrentSentence();
-              } else {
-                showTopicCompleteModal(topic);
-              }
-            }, 1250);
           } else if (feedbackEl) {
             const pct = Math.round(evalResult.similarity * 100);
             feedbackEl.className = 'mt-4 w-full rounded-xl py-2.5 px-3 text-xs font-semibold bg-amber-950/85 border border-amber-400/50 text-amber-200 leading-relaxed text-right';
