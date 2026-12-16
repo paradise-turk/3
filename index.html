@@ -898,20 +898,18 @@
     }));
   } catch (_) {}
 
-  // 2. قراءة السكور من الإيميل فقط، وبدون ما يكسر إذا cloudRecord فاضي
-  const p = (cloudRecord && cloudRecord.progressData) ? cloudRecord.progressData : (cloudRecord || {});
+ // قراءة السكور من الإيميل فقط
+const p = (cloudRecord && cloudRecord.progressData) ? cloudRecord.progressData : (cloudRecord || {});
 
-  userState.crowns = (typeof p.crowns === 'number') ? p.crowns : (cloudRecord && typeof cloudRecord.crowns === 'number' ? cloudRecord.crowns : 0);
+userState.crowns = (typeof p.crowns === 'number') ? p.crowns : 0;
 
-  if (Array.isArray(p.completedSentences)) {
-    userState.completedSentences = [...p.completedSentences];
-  } else if (p.completedSentences && typeof p.completedSentences === 'object') {
-    userState.completedSentences = Object.keys(p.completedSentences);
-  } else if (cloudRecord && Array.isArray(cloudRecord.completedSentences)) {
-    userState.completedSentences = [...cloudRecord.completedSentences];
-  } else {
-    userState.completedSentences = [];
-  }
+if (Array.isArray(p.completedSentences)) {
+  userState.completedSentences = [...p.completedSentences];
+} else if (p.completedSentences && typeof p.completedSentences === 'object') {
+  userState.completedSentences = Object.keys(p.completedSentences);
+} else {
+  userState.completedSentences = [];
+}
 
   if (Array.isArray(p.completedTopics)) {
     userState.completedTopics = [...p.completedTopics];
