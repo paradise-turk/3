@@ -874,30 +874,56 @@
     }
 
     function unlockAppForUser(email, deviceId, cloudRecord = null) {
-      const normEmail = normalizeEmail(email);
-      activeUserEmail = normEmail;
-      activeDeviceId = deviceId;
-      isAdminAccount = normEmail === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL);
+  const normEmail = normalizeEmail(email);
+  const isAdmin = normEmail === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL);
 
-      try {
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
-          email: normEmail,
-          deviceId,
-          loggedInAt: Date.now()
-        }));
-      } catch (_) {}
+  // 1. فحص الجهاز قبل أي شي، مثل التطبيق القديم
+  // السكور بيضل على الإيميل، بس الجهاز لازم يكون نفس الجهاز المسجل
+  const storedDevice = cloudRecord ? (cloudRecord.activeDevice || cloudRecord.deviceId || (cloudRecord.progressData && cloudRecord.progressData.activeDevice)) : null;
 
-   // Firebase هو الأصل، والصح جوا progressData
-const p = (cloudRecord && cloudRecord.progressData) ? cloudRecord.progressData : cloudRecord;
+  if (!isAdmin && storedDevice && storedDevice !== deviceId) {
+    alert("هذا الحساب مفعّل على جهاز آخر، لا يمكن استخدامه على أكثر من جهاز.");
+    return false;
+  }
 
-if (cloudRecord && typeof cloudRecord === 'object') {
-  userState.crowns = (typeof p.crowns === 'number') ? p.crowns : (typeof cloudRecord.crowns === 'number' ? cloudRecord.crowns : 0);
+  activeUserEmail = normEmail;
+  activeDeviceId = deviceId;
+  isAdminAccount = isAdmin;
 
-  // completedSentences بفيربيس ممكن تكون قائمة أو خريطة، مو بس Array
+  try {
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+      email: normEmail,
+      deviceId,
+      loggedInAt: Date.now()
+    }));
+  } catch (_) {}
+
+  // 2. قراءة السكور من الإيميل فقط، وبدون ما يكسر إذا cloudRecord فاضي
+  const p = (cloudRecord && cloudRecord.progressData) ? cloudRecord.progressData : (cloudRecord || {});
+
+  userState.crowns = (typeof p.crowns === 'number') ? p.crowns : (cloudRecord && typeof cloudRecord.crowns === 'number' ? cloudRecord.crowns : 0);
+
   if (Array.isArray(p.completedSentences)) {
     userState.completedSentences = [...p.completedSentences];
   } else if (p.completedSentences && typeof p.completedSentences === 'object') {
     userState.completedSentences = Object.keys(p.completedSentences);
+  } else if (cloudRecord && Array.isArray(cloudRecord.completedSentences)) {
+    userState.completedSentences = [...cloudRecord.completedSentences];
+  } else {
+    userState.completedSentences = [];
+  }
+
+  if (Array.isArray(p.completedTopics)) {
+    userState.completedTopics = [...p.completedTopics];
+  } else if (p.completedTopics && typeof p.completedTopics === 'object') {
+    userState.completedTopics = Object.keys(p.completedTopics);
+  } else {
+    userState.completedTopics = [];
+  }
+
+  saveLocalUserState();
+  return true;
+}
   } else {
     userState.completedSentences = [];
   }
