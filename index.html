@@ -936,13 +936,10 @@ if (Array.isArray(p.completedSentences)) {
 
   saveLocalUserState();
 } else {
-  // مستخدم جديد فعلاً، ما إله سجل بفيربيس
-  userState.crowns = 0;
-  userState.completedSentences = [];
-  userState.completedTopics = [];
+  // لا تصفّر أبداً إذا فيربيس ما رد
+  // خلي السكور المحلي مثل ما هو، مشان ما يضيع الـ 54 ولا الـ 33
   saveLocalUserState();
 }
-
       const modal = document.getElementById('login-gate-modal');
       if (modal) modal.classList.add('hidden');
 
