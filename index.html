@@ -1115,7 +1115,7 @@ function clearLoginError() { showLoginError(''); }
             : (typeof sub.masteredSentencesCount === 'number' ? sub.masteredSentencesCount : 0);
           const topicsDone = typeof sub.completedTopicsCount === 'number' ? sub.completedTopicsCount : 0;
           const hasActiveDevice = Boolean(sub.activeDevice);
-
+const lastSeen = sub.lastActiveAt || sub.lastLoginAt || sub.updatedAt || 0;
           return `
             <div class="bg-plum-950/85 border border-white/10 rounded-xl p-3 flex flex-col gap-1.5">
               <div class="flex items-center justify-between gap-2">
@@ -1129,6 +1129,7 @@ function clearLoginError() { showLoginError(''); }
                 <span>💬 ${mastered} / 500</span>
                 <span>📚 ${topicsDone} / 50 موضوع</span>
               </div>
+              <div class="text- text-white/60 font-turkish">آخر نشاط: ${lastSeen ? new Date(lastSeen).toLocaleDateString('ar', {day: 'numeric', month: 'short', year: 'numeric'}) : '—'}</div>
             </div>
           `;
         }).join('');
