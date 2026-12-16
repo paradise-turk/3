@@ -620,7 +620,7 @@
     }
 
     function emailToFirebaseKey(email) {
-      return encodeURIComponent(normalizeEmail(email)).replace(/\./g, '%2E');
+      return normalizeEmail(email).replace(/[^a-z0-9]/g, '_');
     }
 
     function getOrCreateDeviceId() {
