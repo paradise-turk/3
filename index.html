@@ -809,6 +809,45 @@
         return { ok: false, status: 0, data: null };
       }
     }
+    async function enforceSingleDeviceLock(email, deviceId) {
+      const key = emailToFirebaseKey(email);
+      const userPath = `users/${key}`;
+
+      // الأدمن غير مقيّد بجهاز واحد
+      if (normalizeEmail(email) === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
+        const adminExisting = await firebaseRequest(`${userPath}`, 'GET');
+        await firebaseRequest(`${userPath}/profile`, 'PATCH', {
+          email: normalizeEmail(email),
+          unrestrictedAdmin: true,
+          lastLoginAt: new Date().toISOString()
+        });
+        return { allowed: true, existingData: (adminExisting && adminExisting.data) ? adminExisting.data : null };
+      }
+
+      const existingRes = await firebaseRequest(`${userPath}`, 'GET');
+      if (!existingRes.ok) {
+        return { allowed: true, existingData: null };
+      }
+
+      const userRecord = existingRes.data && typeof existingRes.data === 'object' ? existingRes.data : {};
+      const currentActiveDevice = userRecord.activeDeviceId || '';
+
+      if (currentActiveDevice && currentActiveDevice !== deviceId) {
+        return {
+          allowed: false,
+          reason: 'هذا البريد الإلكتروني مفتوح على جهاز آخر بالفعل. يُسمح بالدخول من جهاز واحد فقط.'
+        };
+      }
+
+      await firebaseRequest(`${userPath}`, 'PATCH', {
+        email: normalizeEmail(email),
+        activeDeviceId: deviceId,
+        lastActiveDeviceId: deviceId,
+        lastLoginAt: new Date().toISOString()
+      });
+
+      return { allowed: true, existingData: userRecord };
+    }
 
        function unlockAppForUser(email, deviceId, cloudRecord = null) {
       const normEmail = normalizeEmail(email);
