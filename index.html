@@ -887,15 +887,35 @@
         }));
       } catch (_) {}
 
-    // Firebase is source of truth for this email. Do NOT merge with local state from a different user on same device.
+   // Firebase هو الأصل، والصح جوا progressData
+const p = (cloudRecord && cloudRecord.progressData) ? cloudRecord.progressData : cloudRecord;
+
 if (cloudRecord && typeof cloudRecord === 'object') {
-  userState.crowns = typeof cloudRecord.crowns === 'number' ? cloudRecord.crowns : 0;
-  userState.completedSentences = Array.isArray(cloudRecord.completedSentences) ? [...cloudRecord.completedSentences] : [];
+  userState.crowns = (typeof p.crowns === 'number') ? p.crowns : (typeof cloudRecord.crowns === 'number' ? cloudRecord.crowns : 0);
+
+  // completedSentences بفيربيس ممكن تكون قائمة أو خريطة، مو بس Array
+  if (Array.isArray(p.completedSentences)) {
+    userState.completedSentences = [...p.completedSentences];
+  } else if (p.completedSentences && typeof p.completedSentences === 'object') {
+    userState.completedSentences = Object.keys(p.completedSentences);
+  } else {
+    userState.completedSentences = [];
+  }
+
+  if (Array.isArray(p.completedTopics)) {
+    userState.completedTopics = [...p.completedTopics];
+  } else if (p.completedTopics && typeof p.completedTopics === 'object') {
+    userState.completedTopics = Object.keys(p.completedTopics);
+  } else {
+    userState.completedTopics = [];
+  }
+
   saveLocalUserState();
 } else {
-  // New user / no cloud record: start fresh, do not reuse previous user's local progress
+  // مستخدم جديد فعلاً، ما إله سجل بفيربيس
   userState.crowns = 0;
   userState.completedSentences = [];
+  userState.completedTopics = [];
   saveLocalUserState();
 }
 
