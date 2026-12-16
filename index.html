@@ -830,7 +830,7 @@
       }
 
       const userRecord = existingRes.data && typeof existingRes.data === 'object' ? existingRes.data : {};
-      const currentActiveDevice = userRecord.activeDeviceId || '';
+      const currentActiveDevice = userRecord.activeDevice || '';
 
       if (currentActiveDevice && currentActiveDevice !== deviceId) {
         return {
