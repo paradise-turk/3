@@ -973,7 +973,7 @@
         const currentRes = await firebaseRequest(`users/${key}/activeDevice`, 'GET');
           if (currentRes.ok && currentRes.data === prevDevice) {
             await firebaseRequest(`users/${key}`, 'PATCH', {
-              activeDeviceId: null,
+              activeDevice: null,
               lastLogoutAt: new Date().toISOString()
             });
           }
