@@ -916,6 +916,12 @@
   box.classList.remove('hidden');
 }
 function clearLoginError() { showLoginError(''); }
+    function setLoginLoading(loading) {
+  const btn = document.querySelector('#login-gate-modal button[type="submit"]') || document.querySelector('form button[type="submit"]');
+  if (!btn) return;
+  btn.disabled = !!loading;
+  btn.style.opacity = loading ? '0.6' : '1';
+}
     async function handleExclusiveLogin(event) {
       event.preventDefault();
       clearLoginError();
