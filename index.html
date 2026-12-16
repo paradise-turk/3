@@ -970,7 +970,7 @@
       if (prevEmail && !isAdminAccount && prevDevice) {
         try {
           const key = emailToFirebaseKey(prevEmail);
-          const currentRes = await firebaseRequest(`users/${key}/activeDeviceId`, 'GET');
+        const currentRes = await firebaseRequest(`users/${key}/activeDevice`, 'GET');
           if (currentRes.ok && currentRes.data === prevDevice) {
             await firebaseRequest(`users/${key}`, 'PATCH', {
               activeDeviceId: null,
