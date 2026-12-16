@@ -882,11 +882,7 @@ if (normalizeEmail(email) === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
   // السكور بيضل على الإيميل، بس الجهاز لازم يكون نفس الجهاز المسجل
   const storedDevice = cloudRecord ? (cloudRecord.activeDevice || cloudRecord.deviceId || (cloudRecord.progressData && cloudRecord.progressData.activeDevice)) : null;
 
-  if (!isAdmin && storedDevice && storedDevice !== deviceId) {
-    alert("هذا الحساب مفعّل على جهاز آخر، لا يمكن استخدامه على أكثر من جهاز.");
-    return false;
-  }
-
+ if (!isAdmin && storedDevice && storedDevice !== deviceId) {
   activeUserEmail = normEmail;
   activeDeviceId = deviceId;
   isAdminAccount = isAdmin;
