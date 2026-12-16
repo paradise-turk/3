@@ -908,6 +908,14 @@
       updateProfileUI();
       syncProgressToFirebase();
     }
+    function showLoginError(msg) {
+  const box = document.getElementById('login-error-box');
+  if (!box) return;
+  if (!msg) { box.classList.add('hidden'); box.textContent = ''; return; }
+  box.textContent = msg;
+  box.classList.remove('hidden');
+}
+function clearLoginError() { showLoginError(''); }
     async function handleExclusiveLogin(event) {
       event.preventDefault();
       clearLoginError();
