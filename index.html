@@ -841,7 +841,7 @@
 
       await firebaseRequest(`${userPath}`, 'PATCH', {
         email: normalizeEmail(email),
-        activeDeviceId: deviceId,
+       activeDevice: deviceId,
         lastActiveDeviceId: deviceId,
         lastLoginAt: new Date().toISOString()
       });
