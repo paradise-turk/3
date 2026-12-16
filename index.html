@@ -810,70 +810,6 @@
       }
     }
 
-    async function enforceSingleDeviceLock(email, deviceId) {
-      const key = emailToFirebaseKey(email);
-      const userPath = `users/${key}`;
-
-    // Admin email is never locked to a single device
-if (normalizeEmail(email) === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
-  const adminExisting = await firebaseRequest(`${userPath}`, 'GET');
-  await firebaseRequest(`${userPath}/profile`, 'PATCH', {
-    email: normalizeEmail(email),
-    unrestrictedAdmin: true,
-    lastLoginAt: new Date().toISOString()
-  });
-  return { allowed: true, existingData: (adminExisting && adminExisting.data) ? adminExisting.data : null };
-}
-
-      const existingRes = await firebaseRequest(`${userPath}`, 'GET');
-      if (!existingRes.ok) {
-        // If Firebase network/rules fail, allow entry gracefully without crashing app
-        return { allowed: true, existingData: null, offlineFallback: true };
-      }
-
-      const userRecord = existingRes.data && typeof existingRes.data === 'object' ? existingRes.data : {};
-      const currentActiveDevice = userRecord.activeDeviceId || '';
-
-      if (currentActiveDevice && currentActiveDevice !== deviceId) {
-        return {
-          allowed: false,
-          reason: 'هذا البريد الإلكتروني مسجل ومفتوح على جهاز آخر بالفعل. يُسمح بالدخول من جهاز واحد فقط.'
-        };
-      }
-
-      await firebaseRequest(`${userPath}`, 'PATCH', {
-        email: normalizeEmail(email),
-        activeDeviceId: deviceId,
-        lastActiveDeviceId: deviceId,
-        lastLoginAt: new Date().toISOString()
-      });
-
-      return { allowed: true, existingData: userRecord };
-    }
-
-    function showLoginError(message) {
-      const box = document.getElementById('login-error-box');
-      if (!box) return;
-      box.textContent = message;
-      box.classList.remove('hidden');
-    }
-
-    function clearLoginError() {
-      const box = document.getElementById('login-error-box');
-      if (!box) return;
-      box.textContent = '';
-      box.classList.add('hidden');
-    }
-
-    function setLoginLoading(isLoading) {
-      const btn = document.getElementById('btn-login-submit');
-      const txt = document.getElementById('login-btn-text');
-      const spin = document.getElementById('login-btn-spinner');
-      if (btn) btn.disabled = isLoading;
-      if (txt) txt.textContent = isLoading ? 'جاري التحقق...' : 'دخول إلى القاموس';
-      if (spin) spin.classList.toggle('hidden', !isLoading);
-    }
-
        function unlockAppForUser(email, deviceId, cloudRecord = null) {
       const normEmail = normalizeEmail(email);
       const isAdmin = normEmail === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL);
@@ -951,7 +887,7 @@ if (normalizeEmail(email) === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
         // 1) Admin email ALWAYS gets unrestricted entry from any device/location
         if (email === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
           const lockRes = await enforceSingleDeviceLock(email, deviceId);
-          unlockAppForUser(email, deviceId, lockRes.existingData || null);
+          await unlockAppForUser(email, deviceId, lockRes.existingData || null);
           setLoginLoading(false);
           return;
         }
@@ -979,7 +915,7 @@ if (normalizeEmail(email) === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
           return;
         }
 
-        unlockAppForUser(email, deviceId, deviceCheck.existingData || null);
+        await unlockAppForUser(email, deviceId, deviceCheck.existingData || null);
       } catch (_) {
         showLoginError('حدث خطأ أثناء التحقق من الصلاحية. يرجى المحاولة مرة أخرى.');
       } finally {
@@ -1039,13 +975,13 @@ if (normalizeEmail(email) === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
 
         if (email === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
           const lockRes = await enforceSingleDeviceLock(email, deviceId);
-          unlockAppForUser(email, deviceId, lockRes.existingData || null);
+         await unlockAppForUser(email, deviceId, lockRes.existingData || null);
           return;
         }
 
         const deviceCheck = await enforceSingleDeviceLock(email, deviceId);
         if (deviceCheck.allowed) {
-          unlockAppForUser(email, deviceId, deviceCheck.existingData || null);
+         await unlockAppForUser(email, deviceId, deviceCheck.existingData || null);
         } else {
           await logoutExclusiveSession();
           showLoginError(deviceCheck.reason || 'تم فتح الحساب على جهاز آخر.');
