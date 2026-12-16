@@ -874,69 +874,50 @@ if (normalizeEmail(email) === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL)) {
       if (spin) spin.classList.toggle('hidden', !isLoading);
     }
 
-    function unlockAppForUser(email, deviceId, cloudRecord = null) {
-  const normEmail = normalizeEmail(email);
-  const isAdmin = normEmail === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL);
+       function unlockAppForUser(email, deviceId, cloudRecord = null) {
+      const normEmail = normalizeEmail(email);
+      const isAdmin = normEmail === normalizeEmail(ADMIN_UNRESTRICTED_EMAIL);
 
-  // 1. فحص الجهاز قبل أي شي، مثل التطبيق القديم
-  // السكور بيضل على الإيميل، بس الجهاز لازم يكون نفس الجهاز المسجل
-  const storedDevice = cloudRecord ? (cloudRecord.activeDevice || cloudRecord.deviceId || (cloudRecord.progressData && cloudRecord.progressData.activeDevice)) : null;
+      // تثبيت بيانات الجلسة أولاً
+      activeUserEmail = normEmail;
+      activeDeviceId = deviceId;
+      isAdminAccount = isAdmin;
 
- if (!isAdmin && storedDevice && storedDevice !== deviceId) {
-  activeUserEmail = normEmail;
-  activeDeviceId = deviceId;
-  isAdminAccount = isAdmin;
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+          email: normEmail,
+          deviceId: deviceId,
+          loggedInAt: Date.now()
+        }));
+      } catch (_) {}
 
-  try {
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
-      email: normEmail,
-      deviceId,
-      loggedInAt: Date.now()
-    }));
-  } catch (_) {}
+      // قراءة السكور من Firebase فقط إذا كان موجوداً فعلاً
+      // إذا لم يرد Firebase، لا نصفّر شيئاً، نترك السكور المحلي كما هو
+      const p = (cloudRecord && cloudRecord.progressData)
+        ? cloudRecord.progressData
+        : (cloudRecord || null);
 
- // قراءة السكور من الإيميل فقط
-const p = (cloudRecord && cloudRecord.progressData) ? cloudRecord.progressData : (cloudRecord || {});
+      if (p && (typeof p.crowns === 'number' || Array.isArray(p.completedSentences))) {
+        if (typeof p.crowns === 'number') {
+          userState.crowns = p.crowns;
+        }
 
-userState.crowns = (typeof p.crowns === 'number') ? p.crowns : 0;
+        if (Array.isArray(p.completedSentences)) {
+          userState.completedSentences = [...p.completedSentences];
+        } else if (p.completedSentences && typeof p.completedSentences === 'object') {
+          userState.completedSentences = Object.keys(p.completedSentences);
+        }
 
-if (Array.isArray(p.completedSentences)) {
-  userState.completedSentences = [...p.completedSentences];
-} else if (p.completedSentences && typeof p.completedSentences === 'object') {
-  userState.completedSentences = Object.keys(p.completedSentences);
-} else {
-  userState.completedSentences = [];
-}
+        if (Array.isArray(p.completedTopics)) {
+          userState.completedTopics = [...p.completedTopics];
+        } else if (p.completedTopics && typeof p.completedTopics === 'object') {
+          userState.completedTopics = Object.keys(p.completedTopics);
+        }
+      }
 
-  if (Array.isArray(p.completedTopics)) {
-    userState.completedTopics = [...p.completedTopics];
-  } else if (p.completedTopics && typeof p.completedTopics === 'object') {
-    userState.completedTopics = Object.keys(p.completedTopics);
-  } else {
-    userState.completedTopics = [];
-  }
+      saveLocalUserState();
 
-  saveLocalUserState();
-  return true;
-}
-  } else {
-    userState.completedSentences = [];
-  }
-
-  if (Array.isArray(p.completedTopics)) {
-    userState.completedTopics = [...p.completedTopics];
-  } else if (p.completedTopics && typeof p.completedTopics === 'object') {
-    userState.completedTopics = Object.keys(p.completedTopics);
-  } else {
-    userState.completedTopics = [];
-  }
-
-  saveLocalUserState();
-} else {
-  // لا تصفّر أبداً إذا فيربيس ما رد
-  // خلي السكور المحلي مثل ما هو، مشان ما يضيع الـ 54 ولا الـ 33
-  saveLocalUserState();
-}
+      // إخفاء نافذة الدخول دائماً، هذا السطر كان لا يُنفذ أبداً في الكود القديم
       const modal = document.getElementById('login-gate-modal');
       if (modal) modal.classList.add('hidden');
 
@@ -952,7 +933,6 @@ if (Array.isArray(p.completedSentences)) {
       updateProfileUI();
       syncProgressToFirebase();
     }
-
     async function handleExclusiveLogin(event) {
       event.preventDefault();
       clearLoginError();
