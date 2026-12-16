@@ -887,17 +887,17 @@
         }));
       } catch (_) {}
 
-      // Hydrate user progress from Firebase if available and higher/populated
-      if (cloudRecord && typeof cloudRecord === 'object') {
-        const cloudCrowns = typeof cloudRecord.crowns === 'number' ? cloudRecord.crowns : 0;
-        const cloudCompleted = Array.isArray(cloudRecord.completedSentences) ? cloudRecord.completedSentences : [];
-        if (cloudCrowns > userState.crowns || cloudCompleted.length > userState.completedSentences.length) {
-          userState.crowns = Math.max(userState.crowns, cloudCrowns);
-          const mergedSet = new Set([...userState.completedSentences, ...cloudCompleted]);
-          userState.completedSentences = Array.from(mergedSet);
-          saveLocalUserState();
-        }
-      }
+    // Firebase is source of truth for this email. Do NOT merge with local state from a different user on same device.
+if (cloudRecord && typeof cloudRecord === 'object') {
+  userState.crowns = typeof cloudRecord.crowns === 'number' ? cloudRecord.crowns : 0;
+  userState.completedSentences = Array.isArray(cloudRecord.completedSentences) ? [...cloudRecord.completedSentences] : [];
+  saveLocalUserState();
+} else {
+  // New user / no cloud record: start fresh, do not reuse previous user's local progress
+  userState.crowns = 0;
+  userState.completedSentences = [];
+  saveLocalUserState();
+}
 
       const modal = document.getElementById('login-gate-modal');
       if (modal) modal.classList.add('hidden');
