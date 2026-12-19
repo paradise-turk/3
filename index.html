@@ -2286,6 +2286,28 @@ if (sentence.img) {
     if (crownLineNew) crownLineNew.classList.remove('hidden');
   }
 }
+        function awardGemForCurrentSentence() {
+      const key = `${currentTopicId}-${currentSentenceIndex}`;
+      if (!Array.isArray(userState.pronunciationSentences)) userState.pronunciationSentences = [];
+      if (typeof userState.gems !== 'number') userState.gems = userState.pronunciationSentences.length;
+      const overlay = document.getElementById('success-overlay');
+      const gemLine = document.getElementById('success-crown-line');
+      const icon = overlay ? overlay.querySelector('div') : null;
+      if (icon) icon.textContent = '💎';
+      if (userState.pronunciationSentences.includes(key)) {
+        if (gemLine) gemLine.classList.add('hidden');
+      } else {
+        userState.pronunciationSentences.push(key);
+        userState.gems += 1;
+        saveUserState();
+        if (typeof updateGemUI === 'function') updateGemUI(true);
+        if (gemLine) {
+          gemLine.textContent = 'رائع! +1 جوهرة';
+          gemLine.classList.remove('hidden');
+        }
+      }
+      if (overlay) overlay.classList.remove('hidden');
+    }
 
 function closeSuccessAndNext() {
   const overlay = document.getElementById('success-overlay');
