@@ -2265,6 +2265,10 @@ if (sentence.img) {
       const completedTopicsCount = TOPICS_DATA.filter(topic =>
         topic.sentences.every((_, idx) => userState.completedSentences.includes(`${topic.id}-${idx}`))
       ).length;
+            const pronunciationCount = (userState.pronunciationSentences || []).length;
+      const pronunciationTopicsCount = TOPICS_DATA.filter(topic =>
+        topic.sentences.every((_, idx) => (userState.pronunciationSentences || []).includes(`${topic.id}-${idx}`))
+      ).length;
 
       const emailEl = document.getElementById('profile-active-email');
       if (emailEl) {
@@ -2272,7 +2276,7 @@ if (sentence.img) {
       }
 
       document.getElementById('profile-crowns').textContent = userState.crowns;
-      document.getElementById('profile-sentences').textContent = `${masteredCount} / ${totalSentences}`;
+      document.getElementById('profile-sentences').textContent = `${pronunciationCount} / ${totalSentences}`;
       document.getElementById('profile-topics').textContent = `${completedTopicsCount} / ${TOPICS_DATA.length}`;
 
       const pct = Math.min(100, Math.round((completedTopicsCount / TOPICS_DATA.length) * 100));
