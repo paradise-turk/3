@@ -2022,9 +2022,10 @@ const lastSeen = Math.max(new Date(sub.lastActiveAt || 0).getTime() || 0, new Da
     // =========================================================================
     const STORAGE_KEY = 'paradisetürk_cumle_hazinesi_state_v1';
 
-    let userState = {
-      crowns: 0,
+          crowns: 0,
+      gems: 0,
       completedSentences: [],
+      pronunciationSentences: [],
       lastTopicId: 1
     };
 
@@ -2034,8 +2035,10 @@ const lastSeen = Math.max(new Date(sub.lastActiveAt || 0).getTime() || 0, new Da
         if (raw) {
           const parsed = JSON.parse(raw);
           userState = {
-            crowns: typeof parsed.crowns === 'number' ? parsed.crowns : 0,
+                       crowns: typeof parsed.crowns === 'number' ? parsed.crowns : 0,
+            gems: typeof parsed.gems === 'number' ? parsed.gems : 0,
             completedSentences: Array.isArray(parsed.completedSentences) ? parsed.completedSentences : [],
+            pronunciationSentences: Array.isArray(parsed.pronunciationSentences) ? parsed.pronunciationSentences : [],
             lastTopicId: typeof parsed.lastTopicId === 'number' ? parsed.lastTopicId : 1
           };
         }
@@ -2728,8 +2731,8 @@ function goToPrevSentence() {
         const recognition = new SpeechRecognition();
         activeRecognitionInstance = recognition;
         recognition.lang = 'tr-TR';
-        recognition.interimResults = false;
-        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.continuous = true;
         recognition.maxAlternatives = 3;
 
         let handledResult = false;
@@ -2742,46 +2745,57 @@ function goToPrevSentence() {
           feedbackEl.classList.remove('hidden');
         }
 
-        recognition.onresult = (event) => {
+                let silenceTimer = null;
+        let latestTranscripts = [];
+        let heardText = '';
+
+        const finishPronunciation = () => {
           if (handledResult) return;
           handledResult = true;
-
-          const transcripts = [];
-          for (let i = 0; i < event.results.length; i++) {
-            const resItem = event.results[i];
-            if (!resItem || !resItem.isFinal) continue;
-            for (let j = 0; j < resItem.length; j++) {
-              if (resItem[j] && resItem[j].transcript) {
-                transcripts.push(resItem[j].transcript);
-              }
-            }
-          }
-
-          if (transcripts.length === 0 && event.results.length > 0) {
-            const lastItem = event.results[event.results.length - 1];
-            for (let j = 0; j < lastItem.length; j++) {
-              if (lastItem[j] && lastItem[j].transcript) {
-                transcripts.push(lastItem[j].transcript);
-              }
-            }
-          }
-
-          const evalResult = evaluatePronunciationAttempt(targetSentence.tr, transcripts);
-
+          if (silenceTimer) clearTimeout(silenceTimer);
+          try { recognition.stop(); } catch (_) {}
+          const evalResult = evaluatePronunciationAttempt(targetSentence.tr, latestTranscripts);
           if (evalResult.isPass) {
-           awardGemForCurrentSentence();
+            awardGemForCurrentSentence();
           } else if (feedbackEl) {
             const pct = Math.round(evalResult.similarity * 100);
             feedbackEl.className = 'mt-4 w-full rounded-xl py-2.5 px-3 text-xs font-semibold bg-amber-950/85 border border-amber-400/50 text-amber-200 leading-relaxed text-right';
             feedbackEl.innerHTML = `
               <div><strong>لم يتم قبول المحاولة (${pct}% تطابق):</strong> ${escapeHtml(evalResult.reason)}</div>
-              <div class="mt-1 text-[11px] text-white/75" dir="ltr">Heard: "${escapeHtml(evalResult.bestSpoken || '...')}" | Target: "${escapeHtml(targetSentence.tr)}"</div>
+              <div class="mt-1 text- text-white/75">سمعناك تقول: <span dir="ltr">"${escapeHtml(evalResult.bestSpoken || heardText || '...')}"</span></div>
+              <div class="mt-1 text- text-white/75">الصح: <span dir="ltr">"${escapeHtml(targetSentence.tr)}"</span></div>
             `;
             feedbackEl.classList.remove('hidden');
           }
         };
 
+        recognition.onresult = (event) => {
+          if (handledResult) return;
+          const segments = [];
+          for (let i = 0; i < event.results.length; i++) {
+            const resItem = event.results[i];
+            const alts = [];
+            for (let j = 0; j < resItem.length; j++) {
+              if (resItem[j] && resItem[j].transcript) alts.push(resItem[j].transcript.trim());
+            }
+            if (alts.length) segments.push(alts);
+          }
+          if (!segments.length) return;
+          heardText = segments.map(alts => alts[0]).join(' ').trim();
+          latestTranscripts = [0, 1, 2].map(j =>
+            segments.map(alts => alts[j] || alts[0]).join(' ').trim()
+          ).filter(Boolean);
+          if (feedbackEl && heardText) {
+            feedbackEl.className = 'mt-4 w-full rounded-xl py-2 px-3 text-xs font-semibold bg-plum-900/90 border border-emerald-400/40 text-emerald-200';
+            feedbackEl.innerHTML = `سمعناك تقول: <span dir="ltr">"${escapeHtml(heardText)}"</span>`;
+            feedbackEl.classList.remove('hidden');
+          }
+          if (silenceTimer) clearTimeout(silenceTimer);
+          silenceTimer = setTimeout(finishPronunciation, 3000);
+        };
+
         recognition.onerror = () => {
+                    if (handledResult) return;
           if (feedbackEl) {
             feedbackEl.className = 'mt-4 w-full rounded-xl py-2.5 px-3 text-xs font-semibold bg-red-950/80 border border-red-400/40 text-red-200';
             feedbackEl.textContent = 'لم يتم التقاط الصوت بوضوح. تأكد من صلاحية الميكروفون وحاول نطق الجملة كاملة مجدداً.';
