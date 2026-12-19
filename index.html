@@ -2021,7 +2021,7 @@ const lastSeen = Math.max(new Date(sub.lastActiveAt || 0).getTime() || 0, new Da
     // USER STATE & PERSISTENCE
     // =========================================================================
     const STORAGE_KEY = 'paradisetürk_cumle_hazinesi_state_v1';
-
+    let userState = {
           crowns: 0,
       gems: 0,
       completedSentences: [],
