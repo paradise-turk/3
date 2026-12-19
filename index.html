@@ -2568,16 +2568,10 @@ function goToPrevSentence() {
     // =========================================================================
     // STRICT PRONUNCIATION PRACTICE ("انطق الآن")
     // =========================================================================
-    function normalizeTurkish(str) {
+        function normalizeTurkish(str) {
       return String(str || '')
-        .toLowerCase()
-        .replace(/[ç]/g, 'c')
-        .replace(/[ğ]/g, 'g')
-        .replace(/[ıİ]/g, 'i')
-        .replace(/[ö]/g, 'o')
-        .replace(/[ş]/g, 's')
-        .replace(/[ü]/g, 'u')
-        .replace(/[.,!?;:؟،"'()-]/g, ' ')
+        .toLocaleLowerCase('tr-TR')
+        .replace(/[.,!?;::"'()\-]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
     }
@@ -2648,17 +2642,25 @@ function goToPrevSentence() {
       for (const item of validTranscripts) {
         const spokenWords = item.norm.split(' ').filter(Boolean);
 
-        let matchedCount = 0;
+               let matchedCount = 0;
         let wordScoreSum = 0;
+        const wrongWords = [];
 
         for (const tWord of targetWords) {
           let bestWordSim = 0;
+          let bestSpokenWord = '';
           for (const sWord of spokenWords) {
             const sim = wordSimilarityScore(tWord, sWord);
-            if (sim > bestWordSim) bestWordSim = sim;
+            if (sim > bestWordSim) {
+              bestWordSim = sim;
+              bestSpokenWord = sWord;
+            }
           }
-          if (bestWordSim >= 0.75) {
+          if (bestWordSim >= 0.9) {
             matchedCount++;
+          }
+          if (bestSpokenWord !== tWord) {
+            wrongWords.push({ spoken: bestSpokenWord, target: tWord, similarity: bestWordSim });
           }
           wordScoreSum += bestWordSim;
         }
@@ -2678,11 +2680,12 @@ function goToPrevSentence() {
           ? spokenWords.length >= 1
           : spokenWords.length >= 2;
 
-        const passed =
+               const passed =
           hasEnoughSpokenWords &&
           matchedCount >= minRequiredWords &&
-          wordCoverage >= 0.72 &&
-          combinedSimilarity >= 0.75;
+          wordCoverage >= 0.9 &&
+          combinedSimilarity >= 0.9 &&
+          !wrongWords.some(w => w.similarity < 0.5);
 
         if (combinedSimilarity > bestResult.similarity || (passed && !bestResult.isPass)) {
           let failReason = 'النطق غير مطابق للجملة المطلوبة بعد، أعد المحاولة بنطق الجملة كاملة.';
@@ -2690,9 +2693,9 @@ function goToPrevSentence() {
             failReason = `تم سماع كلمة واحدة فقط ("${item.raw}")؛ يرجى نطق الجملة كاملة (${totalTargetWords} كلمات).`;
           } else if (matchedCount < minRequiredWords) {
             failReason = `تمت مطابقة ${matchedCount} من أصل ${totalTargetWords} كلمات فقط. حاول نطق باقي الكلمات بوضوح.`;
-          } else if (combinedSimilarity < 0.75) {
-            failReason = `نسبة التطابق (${Math.round(combinedSimilarity * 100)}%) أقل من الحد المطلوب (75%). أعد المحاولة.`;
-          }
+                  } else if (!passed) {
+          failReason = 'في كلمة لفظها مو صحيح، انتبه لها تحت';
+        }
 
           bestResult = {
             isPass: passed,
@@ -2701,7 +2704,8 @@ function goToPrevSentence() {
             totalTargetWords,
             wordCoverage,
             similarity: combinedSimilarity,
-            reason: failReason
+                     reason: failReason,
+          wrongWords
           };
         }
 
@@ -2769,10 +2773,12 @@ function goToPrevSentence() {
             awardGemForCurrentSentence();
           } else if (feedbackEl) {
             const pct = Math.round(evalResult.similarity * 100);
+                      const wrongHtml = (evalResult.wrongWords || []).length ? (evalResult.wrongWords.map(w => `<div class="mt-1"><span dir="ltr" class="text-red-300 font-bold">${escapeHtml(w.spoken || '—')} ❌</span><br><span dir="ltr" class="text-emerald-300 font-bold">الصح: ${escapeHtml(w.target)} ✅</span></div>`).join('') + '<div class="mt-1">استمع لها وكرر نطقها</div>') : '';
             feedbackEl.className = 'mt-4 w-full rounded-xl py-2.5 px-3 text-xs font-semibold bg-amber-950/85 border border-amber-400/50 text-amber-200 leading-relaxed text-right';
             feedbackEl.innerHTML = `
               <div><strong>لم يتم قبول المحاولة (${pct}% تطابق):</strong> ${escapeHtml(evalResult.reason)}</div>
               <div class="mt-1 text- text-white/75">سمعناك تقول: <span dir="ltr">"${escapeHtml(evalResult.bestSpoken || heardText || '...')}"</span></div>
+                          ${wrongHtml}
               <div class="mt-1 text- text-white/75">الصح: <span dir="ltr">"${escapeHtml(targetSentence.tr)}"</span></div>
             `;
             feedbackEl.classList.remove('hidden');
