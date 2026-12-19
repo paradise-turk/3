@@ -2141,6 +2141,10 @@ const lastSeen = Math.max(new Date(sub.lastActiveAt || 0).getTime() || 0, new Da
           userState.completedSentences.includes(`${topic.id}-${idx}`)
         ).length;
         const isCompleted = masteredCount === topic.sentences.length;
+                const pronunciationTopicCount = topic.sentences.filter((_, idx) =>
+          (userState.pronunciationSentences || []).includes(`${topic.id}-${idx}`)
+        ).length;
+        const isPronunciationCompleted = pronunciationTopicCount === topic.sentences.length;
 
         return `
           <button
@@ -2150,6 +2154,9 @@ const lastSeen = Math.max(new Date(sub.lastActiveAt || 0).getTime() || 0, new Da
           >
             ${isCompleted ? `
               <span class="absolute top-2.5 left-2.5 text-sm" title="موضوع مكتمل">👑</span>
+            ` : ''}
+                        ${isPronunciationCompleted ? `
+              <span class="absolute top-8 left-2.5 text-sm" title="موضوع متقن لفظياً">💎</span>
             ` : ''}
 
             <span class="absolute top-2.5 right-2.5 font-turkish text-[11px] font-bold text-white/40">
