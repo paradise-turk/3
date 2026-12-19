@@ -2224,15 +2224,12 @@ if (sentence.img) {
       document.getElementById('turkish-sentence').textContent = sentence.tr;
       document.getElementById('arabic-sentence').textContent = sentence.ar;
 
-      const isMastered = userState.completedSentences.includes(`${topic.id}-${currentSentenceIndex}`);
-      const masteredBadge = document.getElementById('sentence-mastered-badge');
-      if (isMastered) {
-        masteredBadge.classList.remove('hidden');
-        masteredBadge.classList.add('flex');
-      } else {
-        masteredBadge.classList.add('hidden');
-        masteredBadge.classList.remove('flex');
-      }
+           const isMastered = userState.completedSentences.includes(`${topic.id}-${currentSentenceIndex}`);
+      const isPronounced = (userState.pronunciationSentences || []).includes(`${topic.id}-${currentSentenceIndex}`);
+      const crownSlot = document.getElementById('sentence-crown-slot');
+      const gemSlot = document.getElementById('sentence-gem-slot');
+      if (crownSlot) crownSlot.className = isMastered ? '' : 'opacity-30 grayscale';
+      if (gemSlot) gemSlot.className = isPronounced ? '' : 'opacity-30 grayscale';
 
       const feedbackEl = document.getElementById('speech-feedback');
       feedbackEl.classList.add('hidden');
