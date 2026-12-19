@@ -888,6 +888,17 @@
         } else if (p.completedTopics && typeof p.completedTopics === 'object') {
           userState.completedTopics = Object.keys(p.completedTopics);
         }
+                  if (typeof p.gems === 'number') {
+            userState.gems = p.gems;
+          }
+          if (Array.isArray(p.pronunciationSentences)) {
+            userState.pronunciationSentences = [...p.pronunciationSentences];
+          } else if (p.pronunciationSentences && typeof p.pronunciationSentences === 'object') {
+            userState.pronunciationSentences = Object.keys(p.pronunciationSentences);
+          }
+          if (typeof userState.gems !== 'number') {
+            userState.gems = (userState.pronunciationSentences || []).length;
+          }
       }
 
       saveLocalUserState();
