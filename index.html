@@ -2720,7 +2720,7 @@ function goToPrevSentence() {
           const evalResult = evaluatePronunciationAttempt(targetSentence.tr, transcripts);
 
           if (evalResult.isPass) {
-            awardCrownForCurrentSentence(true);
+           awardGemForCurrentSentence();
           } else if (feedbackEl) {
             const pct = Math.round(evalResult.similarity * 100);
             feedbackEl.className = 'mt-4 w-full rounded-xl py-2.5 px-3 text-xs font-semibold bg-amber-950/85 border border-amber-400/50 text-amber-200 leading-relaxed text-right';
