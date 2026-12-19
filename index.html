@@ -2232,6 +2232,7 @@ if (sentence.img) {
       const toastEl = document.getElementById('crown-delta-toast');
 
       if (countEl) countEl.textContent = userState.crowns;
+            updateGemUI();
 
       if (showDelta && pillEl && toastEl) {
         pillEl.classList.add('scale-110', 'border-champagne-300');
@@ -2244,6 +2245,17 @@ if (sentence.img) {
         setTimeout(() => {
           toastEl.classList.add('hidden');
         }, 1200);
+      }
+    }
+        function updateGemUI(showDelta = false) {
+      const countEl = document.getElementById('gem-count');
+      const pillEl = document.getElementById('gem-pill');
+      if (countEl) countEl.textContent = userState.gems || 0;
+      if (showDelta && pillEl) {
+        pillEl.classList.add('scale-110', 'border-emerald-300');
+        setTimeout(() => {
+          pillEl.classList.remove('scale-110', 'border-emerald-300');
+        }, 260);
       }
     }
 
