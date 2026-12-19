@@ -1050,16 +1050,20 @@ function clearLoginError() { showLoginError(''); }
           topic.sentences.every((_, idx) => userState.completedSentences.includes(`${topic.id}-${idx}`))
         ).length;
 
-        await firebaseRequest(`users/${key}`, 'PATCH', {
+                await firebaseRequest(`users/${key}`, 'PATCH', {
           email: activeUserEmail,
           crowns: userState.crowns,
+          gems: userState.gems || 0,
           masteredSentencesCount: userState.completedSentences.length,
+          pronunciationSentencesCount: (userState.pronunciationSentences || []).length,
           completedTopicsCount,
-         progressData: {
-  crowns: userState.crowns,
-  completedSentences: Object.fromEntries(userState.completedSentences.map(k => [k, true])),
-  completedTopics: userState.completedTopics || []
-},
+          progressData: {
+            crowns: userState.crowns,
+            gems: userState.gems || 0,
+            completedSentences: Object.fromEntries(userState.completedSentences.map(k => [k, true])),
+            pronunciationSentences: Object.fromEntries((userState.pronunciationSentences || []).map(k => [k, true])),
+            completedTopics: userState.completedTopics || []
+          },
           updatedAt: new Date().toISOString()
         });
       } catch (_) {}
