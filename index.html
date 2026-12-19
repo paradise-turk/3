@@ -1077,7 +1077,9 @@ function clearLoginError() { showLoginError(''); }
         const completedTopicsCount = TOPICS_DATA.filter(topic =>
           topic.sentences.every((_, idx) => userState.completedSentences.includes(`${topic.id}-${idx}`))
         ).length;
-
+    const pronunciationTopicsCount = TOPICS_DATA.filter(topic =>
+      topic.sentences.every((_, idx) => (userState.pronunciationSentences || []).includes(`${topic.id}-${idx}`))
+    ).length;
                 await firebaseRequest(`users/${key}`, 'PATCH', {
           email: activeUserEmail,
           crowns: userState.crowns,
@@ -1085,6 +1087,7 @@ function clearLoginError() { showLoginError(''); }
           masteredSentencesCount: userState.completedSentences.length,
           pronunciationSentencesCount: (userState.pronunciationSentences || []).length,
           completedTopicsCount,
+         pronunciationTopicsCount,
           progressData: {
             crowns: userState.crowns,
             gems: userState.gems || 0,
@@ -1141,11 +1144,10 @@ function clearLoginError() { showLoginError(''); }
       if (listEl) {
         listEl.classList.remove('hidden');
         listEl.innerHTML = entries.map((sub) => {
-          const crowns = typeof sub.crowns === 'number' ? sub.crowns : 0;
-          const mastered = Array.isArray(sub.completedSentences)
-            ? sub.completedSentences.length
-            : (typeof sub.masteredSentencesCount === 'number' ? sub.masteredSentencesCount : 0);
+                    const crowns = typeof sub.crowns === 'number' ? sub.crowns : 0;
+          const gems = typeof sub.gems === 'number' ? sub.gems : (Array.isArray(sub.pronunciationSentences) ? sub.pronunciationSentences.length : 0);
           const topicsDone = typeof sub.completedTopicsCount === 'number' ? sub.completedTopicsCount : 0;
+          const topicsPronunciation = typeof sub.pronunciationTopicsCount === 'number' ? sub.pronunciationTopicsCount : 0;
           const hasActiveDevice = Boolean(sub.activeDevice);
 const lastSeen = Math.max(new Date(sub.lastActiveAt || 0).getTime() || 0, new Date(sub.lastLoginAt || 0).getTime() || 0, new Date(sub.updatedAt || 0).getTime() || 0);
           return `
@@ -1156,11 +1158,12 @@ const lastSeen = Math.max(new Date(sub.lastActiveAt || 0).getTime() || 0, new Da
                   ${hasActiveDevice ? 'جهاز نشط' : 'غير متصل'}
                 </span>
               </div>
-              <div class="flex items-center justify-between text-[11px] text-white/80 font-turkish">
-                <span>👑 ${crowns} تاج</span>
-                <span>💬 ${mastered} / 500</span>
-                <span>📚 ${topicsDone} / 50 موضوع</span>
-              </div>
+                       <div class="grid grid-cols-2 gap-1 text- text-white/80 font-turkish">
+            <span>👑 ${crowns} / 500</span>
+            <span>💎 ${gems} / 500</span>
+            <span>👑 ${topicsDone} / 50 سماعياً</span>
+            <span>💎 ${topicsPronunciation} / 50 لفظياً</span>
+          </div>
               <div class="text- text-white/60 font-turkish">آخر نشاط: ${lastSeen ? new Date(lastSeen).toLocaleDateString('ar', {day: 'numeric', month: 'short', year: 'numeric'}) : '—'}</div>
             </div>
           `;
