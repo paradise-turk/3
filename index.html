@@ -2868,7 +2868,7 @@ function goToPrevSentence() {
             feedbackEl.classList.remove('hidden');
           }
           if (silenceTimer) clearTimeout(silenceTimer);
-          silenceTimer = setTimeout(finishPronunciation, 3000);
+          silenceTimer = setTimeout(finishPronunciation, (liveDisplayText.split(' ').filter(Boolean).length >= liveTargetWords.length ? 2000 : 5000));
         };
 
         recognition.onerror = () => {
