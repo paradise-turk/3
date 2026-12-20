@@ -2642,29 +2642,71 @@ function goToPrevSentence() {
       for (const item of validTranscripts) {
         const spokenWords = item.norm.split(' ').filter(Boolean);
 
-               let matchedCount = 0;
-        let wordScoreSum = 0;
-        const wrongWords = [];
+                     let matchedCount = 0;
+      let wordScoreSum = 0;
+      const wrongWords = [];
+      const displayParts = [];
 
-        for (const tWord of targetWords) {
-          let bestWordSim = 0;
-          let bestSpokenWord = '';
-          for (const sWord of spokenWords) {
-            const sim = wordSimilarityScore(tWord, sWord);
-            if (sim > bestWordSim) {
-              bestWordSim = sim;
-              bestSpokenWord = sWord;
+      // مقارنة بالترتيب، بتعرف الدمج والتقسيم
+      const T = targetWords.length;
+      const S = spokenWords.length;
+      const dp = Array.from({ length: T + 1 }, () => new Array(S + 1).fill(-Infinity));
+      const move = Array.from({ length: T + 1 }, () => new Array(S + 1).fill(null));
+      dp[0][0] = 0;
+
+      for (let i = 0; i <= T; i++) {
+        for (let j = 0; j <= S; j++) {
+          if (dp[i][j] === -Infinity) continue;
+          const options = [];
+          if (i < T && j < S) options.push({ ti: 1, sj: 1, sim: wordSimilarityScore(targetWords[i], spokenWords[j]) });
+          if (i + 1 < T && j < S) options.push({ ti: 2, sj: 1, sim: wordSimilarityScore(targetWords[i] + targetWords[i + 1], spokenWords[j]) - 0.01 });
+          if (i < T && j + 1 < S) options.push({ ti: 1, sj: 2, sim: wordSimilarityScore(targetWords[i], spokenWords[j] + spokenWords[j + 1]) - 0.01 });
+          if (i < T) options.push({ ti: 1, sj: 0, sim: 0 });
+          if (j < S) options.push({ ti: 0, sj: 1, sim: 0 });
+          for (const op of options) {
+            const score = dp[i][j] + (op.sim * Math.max(op.ti, 1));
+            if (score > dp[i + op.ti][j + op.sj]) {
+              dp[i + op.ti][j + op.sj] = score;
+              move[i + op.ti][j + op.sj] = { fromI: i, fromJ: j, ti: op.ti, sj: op.sj, sim: Math.max(0, op.sim) };
             }
           }
-          if (bestWordSim >= 0.9) {
-            matchedCount++;
-          }
-          if (bestSpokenWord !== tWord) {
-            wrongWords.push({ spoken: bestSpokenWord, target: tWord, similarity: bestWordSim });
-          }
-          wordScoreSum += bestWordSim;
+        }
+      }
+
+      const segments = [];
+      let ci = T, cj = S;
+      while (ci > 0 || cj > 0) {
+        const m = move[ci][cj];
+        if (!m) break;
+        segments.unshift(m);
+        ci = m.fromI;
+        cj = m.fromJ;
+      }
+
+      for (const seg of segments) {
+        const tPart = targetWords.slice(seg.fromI, seg.fromI + seg.ti);
+        const sPart = spokenWords.slice(seg.fromJ, seg.fromJ + seg.sj);
+        const tJoined = tPart.join('');
+        const sJoined = sPart.join('');
+
+        if (seg.ti === 0) { displayParts.push(sPart.join(' ')); continue; }
+        if (seg.sj === 0) {
+          wrongWords.push({ spoken: '—', target: tPart.join(' '), similarity: 0 });
+          continue;
         }
 
+        wordScoreSum += seg.sim * seg.ti;
+        if (seg.sim >= 0.9) matchedCount += seg.ti;
+
+        if (sJoined === tJoined) {
+          displayParts.push(tPart.join(' '));
+        } else {
+          displayParts.push(seg.sj > 1 ? sJoined : sPart.join(' '));
+          wrongWords.push({ spoken: seg.sj > 1 ? sJoined : sPart.join(' '), target: tPart.join(' '), similarity: seg.sim });
+        }
+      }
+
+      const displaySpoken = displayParts.join(' ');
         const wordCoverage = totalTargetWords > 0 ? matchedCount / totalTargetWords : 0;
         const avgWordSim = totalTargetWords > 0 ? wordScoreSum / totalTargetWords : 0;
         const phraseMaxLen = Math.max(targetNorm.length, item.norm.length);
@@ -2683,9 +2725,9 @@ function goToPrevSentence() {
                const passed =
           hasEnoughSpokenWords &&
           matchedCount >= minRequiredWords &&
-          wordCoverage >= 0.9 &&
-          combinedSimilarity >= 0.9 &&
-          !wrongWords.some(w => w.similarity < 0.5);
+          wordCoverage >= 0.72 &&
+          combinedSimilarity >= 0.75 &&
+          !wrongWords.some(w => w.similarity < 0.9);
 
         if (combinedSimilarity > bestResult.similarity || (passed && !bestResult.isPass)) {
           let failReason = 'النطق غير مطابق للجملة المطلوبة بعد، أعد المحاولة بنطق الجملة كاملة.';
@@ -2699,7 +2741,7 @@ function goToPrevSentence() {
 
           bestResult = {
             isPass: passed,
-            bestSpoken: item.raw,
+            bestSpoken:displaySpoken,
             matchedWordsCount: matchedCount,
             totalTargetWords,
             wordCoverage,
