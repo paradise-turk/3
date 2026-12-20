@@ -2690,8 +2690,14 @@ function goToPrevSentence() {
         const sJoined = sPart.join('');
 
         if (seg.ti === 0) { displayParts.push(sPart.join(' ')); continue; }
-        if (seg.sj === 0) {
-          wrongWords.push({ spoken: '—', target: tPart.join(' '), similarity: 0 });
+                if (seg.sj === 0) {
+          const missingText = tPart.join(' ');
+          const lastWrong = wrongWords[wrongWords.length - 1];
+          if (lastWrong && lastWrong.spoken === 'لم تقل' && /^(mi|mı|mu|mü)(sin|siniz|yim|yiz|ler)?$/.test(missingText)) {
+            lastWrong.target += ' ' + missingText;
+          } else {
+            wrongWords.push({ spoken: 'لم تقل', target: missingText, similarity: 0 });
+          }
           continue;
         }
 
@@ -2815,7 +2821,7 @@ function goToPrevSentence() {
             awardGemForCurrentSentence();
           } else if (feedbackEl) {
             const pct = Math.round(evalResult.similarity * 100);
-                      const wrongHtml = (evalResult.wrongWords || []).length ? (evalResult.wrongWords.map(w => `<div class="mt-1"><span dir="ltr" class="text-red-300 font-bold">${escapeHtml(w.spoken || '—')} ❌</span><br><span dir="ltr" class="text-emerald-300 font-bold">الصح: ${escapeHtml(w.target)} ✅</span></div>`).join('') + '<div class="mt-1">استمع لها وكرر نطقها</div>') : '';
+                              const wrongHtml = (evalResult.wrongWords || []).length ? (evalResult.wrongWords.map(w => w.spoken === 'لم تقل' ? `<div class="mt-1"><span class="text-red-300 font-bold">لم تقل: </span><span dir="ltr" class="text-red-300 font-bold">${escapeHtml(w.target)} ❌</span></div>` : `<div class="mt-1"><span dir="ltr" class="text-red-300 font-bold">${escapeHtml(w.spoken || '—')} ❌</span><br><span dir="ltr" class="text-emerald-300 font-bold">الصح: ${escapeHtml(w.target)} ✅</span></div>`).join('') + `<div class="mt-1">استمع لها وكرر نطقها</div>`) : '';
             feedbackEl.className = 'mt-4 w-full rounded-xl py-2.5 px-3 text-xs font-semibold bg-amber-950/85 border border-amber-400/50 text-amber-200 leading-relaxed text-right';
             feedbackEl.innerHTML = `
               <div><strong>لم يتم قبول المحاولة (${pct}% تطابق):</strong> ${escapeHtml(evalResult.reason)}</div>
@@ -2843,9 +2849,22 @@ function goToPrevSentence() {
           latestTranscripts = [0, 1, 2].map(j =>
             segments.map(alts => alts[j] || alts[0]).join(' ').trim()
           ).filter(Boolean);
+                  const liveTargetWords = normalizeTurkish(targetSentence.tr).split(' ').filter(Boolean);
+        const liveWords = normalizeTurkish(heardText).split(' ').filter(Boolean);
+        const liveParts = [];
+        for (let i = 0; i < liveWords.length; i++) {
+          const joined2 = liveWords[i] + (liveWords[i + 1] || '');
+          const joined3 = joined2 + (liveWords[i + 2] || '');
+          const mergedPair = liveTargetWords.find((w, k) => liveTargetWords[k + 1] && w + liveTargetWords[k + 1] === liveWords[i]);
+          if (liveWords[i + 2] && liveTargetWords.includes(joined3)) { liveParts.push(joined3); i += 2; }
+          else if (liveWords[i + 1] && liveTargetWords.includes(joined2)) { liveParts.push(joined2); i += 1; }
+          else if (mergedPair) { liveParts.push(mergedPair + ' ' + liveTargetWords[liveTargetWords.indexOf(mergedPair) + 1]); }
+          else liveParts.push(liveWords[i]);
+        }
+        const liveDisplayText = liveParts.join(' ');
           if (feedbackEl && heardText) {
             feedbackEl.className = 'mt-4 w-full rounded-xl py-2 px-3 text-xs font-semibold bg-plum-900/90 border border-emerald-400/40 text-emerald-200';
-            feedbackEl.innerHTML = `سمعناك تقول: <span dir="ltr">"${escapeHtml(heardText)}"</span>`;
+            feedbackEl.innerHTML = `سمعناك تقول: <span dir="ltr">"${escapeHtml(liveDisplayText)}"</span>`;
             feedbackEl.classList.remove('hidden');
           }
           if (silenceTimer) clearTimeout(silenceTimer);
