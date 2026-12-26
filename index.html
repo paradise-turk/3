@@ -2257,18 +2257,25 @@ if (sentence.img) {
       if (countEl) countEl.textContent = userState.crowns;
             updateGemUI();
 
-      if (showDelta && pillEl && toastEl) {
-        pillEl.classList.add('scale-110', 'border-champagne-300');
-        toastEl.classList.remove('hidden');
-
-        setTimeout(() => {
-          pillEl.classList.remove('scale-110', 'border-champagne-300');
-        }, 260);
-
-        setTimeout(() => {
-          toastEl.classList.add('hidden');
-        }, 1200);
-      }
+     if (showDelta && pillEl && toastEl) {
+  pillEl.classList.add('scale-110', 'border-champagne-300');
+  const p = pillEl.getBoundingClientRect();
+  toastEl.classList.remove('hidden');
+  toastEl.style.cssText = 'position:fixed;z-index:9999;left:50%;top:' + (window.innerHeight - 110) + 'px;transform:translate(-50%,0) scale(1.4);opacity:1;transition:none;pointer-events:none;';
+  requestAnimationFrame(() => {
+    toastEl.style.transition = 'all 0.9s ease-in-out';
+    toastEl.style.left = (p.left + p.width / 2) + 'px';
+    toastEl.style.top = (p.top + p.height / 2) + 'px';
+    toastEl.style.transform = 'translate(-50%,-50%) scale(0.8)';
+    toastEl.style.opacity = '0';
+  });
+  setTimeout(() => {
+    pillEl.classList.remove('scale-110', 'border-champagne-300');
+  }, 260);
+  setTimeout(() => {
+    toastEl.classList.add('hidden');
+  }, 950);
+}
     }
         function updateGemUI(showDelta = false) {
       const countEl = document.getElementById('gem-count');
